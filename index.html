@@ -268,8 +268,8 @@ const acts={
  less(){S.bet=Math.max(1,S.bet-1);render()},
  more(){S.bet=Math.min(S.f[1-S.t],S.bet+1);render()},
  all(){S.bet=S.f[1-S.t];render()},
- lock(){const r=1-S.t;if(S.o[S.pick]===0)S.f[r]+=S.bet;else{S.f[r]-=S.bet;S.f[S.t]+=S.bet}go('end')},
- next(){if(!S.f[1-S.t])return go('win');S.t=1-S.t;go('pass')}
+ lock(){const r=1-S.t;const w=S.o[S.pick]===0?r:S.t;S.bet=Math.min(S.bet,S.f[1-w]);S.f[w]+=S.bet;S.f[1-w]-=S.bet;go('end')},
+ next(){if(!S.f[0]||!S.f[1]){S.t=S.f[0]?0:1;return go('win')}S.t=1-S.t;go('pass')}
 };
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{}};
 function render(){
@@ -281,11 +281,11 @@ function render(){
  $('score').innerHTML=T.map((n,i)=>`<div class="${i===who?'on':''}">${n}<span class="n" aria-label="${S.f[i]} fitxes">${S.f[i]}</span></div>`).join('');
  const b=(a,t,x='')=>`<button data-a="${a}" ${x}>${t}</button>`;
  $('view').innerHTML={
- home:()=>`${LAMP}<h1>Nit de fanals</h1><p>Dos equips, un mòbil i 10 fitxes cadascun. Un equip rep una dada certa però increïble i s’inventa dues mentides més. El mòbil les barreja i l’altre equip aposta quina és la bona.</p><p>Si l’encerten, guanyen el que han apostat. Si cauen a la trampa, les fitxes passen a l’equip que mentia. Perd qui es queda a zero.</p>${b('start','Comença')}`,
+ home:()=>`${LAMP}<h1>Nit de fanals</h1><p>Dos equips, un mòbil i 10 fitxes cadascun. Un equip rep una dada certa però increïble i s’inventa dues mentides més. El mòbil les barreja i l’altre equip aposta quina és la bona.</p><p>Si l’encerten, prenen les fitxes apostades a l’altre equip. Si cauen a la trampa, les perden. Guanya qui es queda totes les fitxes.</p>${b('start','Comença')}`,
  pass:()=>`${LAMP}<h1>Mòbil per als ${me}</h1><p>Els ${riv} no miren: ara surt una dada increïble i us toca inventar-ne dues més.</p>${b('see','Veure la pregunta')}`,
  read:()=>`<p>Només per als ${me}. La resposta certa és aquesta. Inventeu-ne dues que també puguin colar.</p><div class="card"><h2>${q[0]}</h2><div class="a ok">${q[1]}<small>Certa</small></div>${[0,1].map(i=>`<label for="f${i}">${i?'Segona mentida':'Primera mentida'}<input id="f${i}" data-f="${i}" maxlength="80" autocomplete="off" enterkeyhint="${i?'done':'next'}" value="${esc(S.fake[i])}"></label>`).join('')}</div>${b('hide','Barrejar i passar als '+riv,ready()?'':'disabled')}${b('swap','Ja la sabíem, una altra','class="plain"')}`,
  bet:()=>`<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<button class="a ${S.pick===i?'sel':''}" data-p="${i}" aria-pressed="${S.pick===i}"><b>${L[i]}</b>${opt(k)}</button>`).join('')}</div><div class="bet">${b('less','−','aria-label="Una fitxa menys"')}<div><span class="n">${S.bet}</span> ${S.bet===1?'fitxa':'fitxes'}</div>${b('more','+','aria-label="Una fitxa més"')}</div>${b('lock',S.pick===null?'Trieu una resposta':'Apostar per la '+L[S.pick],S.pick===null?'disabled':'')}${b('all','Apostar-ho tot','class="plain"')}`,
- end:()=>{const ok=S.o[S.pick]===0;return `<h1>${ok?`Els ${riv} l'encerten!`:`Els ${me} us l'han colada!`}</h1><p>${ok?`Guanyen ${S.bet}.`:`Prenen ${S.bet} als ${riv}.`}</p><div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${k?(S.pick===i?'bad':''):'ok'}"><b>${L[i]}</b>${opt(k)}${k?(S.pick===i?'<small>Aposta</small>':''):'<small>Certa</small>'}</div>`).join('')}<p>${q[2]}</p></div>${b('next',S.f[1-S.t]?'Ronda següent':'Veure qui guanya')}`},
+ end:()=>{const ok=S.o[S.pick]===0;return `<h1>${ok?`Els ${riv} l'encerten!`:`Els ${me} us l'han colada!`}</h1><p>${ok?`Prenen ${S.bet} als ${me}.`:`Prenen ${S.bet} als ${riv}.`}</p><div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${k?(S.pick===i?'bad':''):'ok'}"><b>${L[i]}</b>${opt(k)}${k?(S.pick===i?'<small>Aposta</small>':''):'<small>Certa</small>'}</div>`).join('')}<p>${q[2]}</p></div>${b('next',S.f[0]&&S.f[1]?'Ronda següent':'Veure qui guanya')}`},
  win:()=>`${LAMP}<h1>Guanyen els ${me}</h1><p>Els ${riv} s'han quedat sense fitxes.</p>${b('start','Revenja')}`
  }[S.step]();
 }
