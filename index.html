@@ -37,11 +37,14 @@ nav{display:flex;gap:4px;justify-content:flex-end}
 nav button{background:none;padding:6px;min-height:44px;width:52px;border-radius:10px;opacity:.6;display:grid;place-items:center}
 nav button[aria-pressed=true]{opacity:1;background:#fff}
 nav svg{width:36px;height:24px;border-radius:3px;display:block}
-.note{font-size:14px}
+.note{font-size:14px}.note:empty{display:none}
+#view .mini svg{width:110px}
+#qr{width:min(62vw,250px);aspect-ratio:1;margin:auto;background:#fff;border-radius:18px;overflow:hidden}#view #qr svg{width:100%;height:100%}
 </style></head><body>
 <main>
 <nav id="langs" aria-label="Idioma"></nav>
 <div id="score" aria-live="polite"></div>
+<p id="net" class="note" role="status"></p>
 <div id="view"><h1>Nit de fanals</h1><p>Carregant la partida…</p></div>
 <button class="plain" id="reset">Començar de zero</button>
 </main>
@@ -648,15 +651,19 @@ Larry Walters became famous in Los Angeles in 1982 for…|Flying in a chair with
 In 1957, the BBC made many viewers believe that in Switzerland…|Spaghetti grew on trees|It was an April Fools' joke.
 The French novel La Disparition, by Georges Perec, is famous because…|It doesn't contain a single letter E|It's about 300 pages long.`};
 for(const k in Q)Q[k]=Q[k].split("\n").map(l=>l.split("|"));
-const W={"ca": {"title": "Nit de fanals", "teams": ["Vermells", "Blaus"], "chips": "fitxes", "chip": "fitxa", "r1": "Dos equips, un mòbil i 10 fitxes cadascun. Un equip rep una frase començada amb el final de veritat, que sembla mentida, i s’inventa dos finals més. El mòbil els barreja i l’altre equip aposta quin és el bo.", "r2": "Si l’encerten, prenen les fitxes apostades a l’altre equip. Si cauen a la trampa, les perden. Guanya qui es queda totes les fitxes.", "start": "Comença", "pass_": "Mòbil per als {a}", "look": "Els {b} no miren: ara surt una dada increïble i us toca inventar-ne dues més.", "see": "Veure la frase", "read": "Només per als {a}. Aquest és el final de veritat. Inventeu-ne dos més que també puguin colar.", "true": "Certa", "l1": "Primera mentida", "l2": "Segona mentida", "hide": "Barrejar i passar als {b}", "swap": "Ja la sabíem, una altra", "less": "Una fitxa menys", "more": "Una fitxa més", "choose": "Trieu una resposta", "bet": "Apostar per la {x}", "all": "Apostar-ho tot", "hit": "Els {b} l’encerten!", "miss": "Els {a} us l’han colada!", "tookA": "Prenen {n} als {a}.", "tookB": "Prenen {n} als {b}.", "mine": "Aposta", "next": "Ronda següent", "who": "Veure qui guanya", "win": "Guanyen els {a}", "lost": "Els {b} s’han quedat sense fitxes.", "again": "Revenja", "reset": "Començar de zero", "sure": "Torna-ho a prémer per esborrar la partida", "wait": "Traduint les respostes…", "fail": "No s’han pogut traduir les mentides. Les tres respostes surten en l’idioma original.", "mt": "Les mentides, si canvieu d’idioma, les tradueix MyMemory per internet.", "write": "Escriviu en català, o canvieu la bandera."}, "es": {"title": "Noche de faroles", "teams": ["Rojos", "Azules"], "chips": "fichas", "chip": "ficha", "r1": "Dos equipos, un móvil y 10 fichas cada uno. Un equipo recibe una frase empezada con su final de verdad, que parece mentira, y se inventa dos finales más. El móvil los mezcla y el otro equipo apuesta cuál es el bueno.", "r2": "Si aciertan, se llevan las fichas apostadas del otro equipo. Si caen en la trampa, las pierden. Gana quien se quede con todas las fichas.", "start": "Empezar", "pass_": "Móvil para los {a}", "look": "Los {b} no miran: ahora sale un dato increíble y os toca inventar dos más.", "see": "Ver la frase", "read": "Solo para los {a}. Este es el final de verdad. Inventad dos más que también puedan colar.", "true": "Cierta", "l1": "Primera mentira", "l2": "Segunda mentira", "hide": "Mezclar y pasar a los {b}", "swap": "Ya la conocíamos, otra", "less": "Una ficha menos", "more": "Una ficha más", "choose": "Elegid una respuesta", "bet": "Apostar por la {x}", "all": "Apostarlo todo", "hit": "¡Los {b} aciertan!", "miss": "¡Los {a} os la han colado!", "tookA": "Se llevan {n} de los {a}.", "tookB": "Se llevan {n} de los {b}.", "mine": "Apuesta", "next": "Siguiente ronda", "who": "Ver quién gana", "win": "Ganan los {a}", "lost": "Los {b} se han quedado sin fichas.", "again": "Revancha", "reset": "Empezar de cero", "sure": "Pulsa otra vez para borrar la partida", "wait": "Traduciendo las respuestas…", "fail": "No se han podido traducir las mentiras. Las tres respuestas salen en el idioma original.", "mt": "Si cambiáis de idioma, las mentiras las traduce MyMemory por internet.", "write": "Escribid en castellano, o cambiad la bandera."}, "en": {"title": "Bluff night", "teams": ["Reds", "Blues"], "chips": "chips", "chip": "chip", "r1": "Two teams, one phone and 10 chips each. One team gets the start of a sentence with its true ending, which sounds made up, and invents two more endings. The phone shuffles them and the other team bets on the real one.", "r2": "If they’re right, they take the chips they bet from the other team. If they fall for a lie, they lose them. The team that ends up with all the chips wins.", "start": "Start", "pass_": "Phone to the {a}", "look": "{b}, look away: an unbelievable fact is coming up and the {a} must invent two more.", "see": "See the sentence", "read": "For the {a} only. This is the true ending. Make up two more that could pass for real.", "true": "True", "l1": "First lie", "l2": "Second lie", "hide": "Shuffle and pass to the {b}", "swap": "We knew that one, give us another", "less": "One chip fewer", "more": "One chip more", "choose": "Pick an answer", "bet": "Bet on {x}", "all": "Bet everything", "hit": "The {b} got it right!", "miss": "The {a} fooled you!", "tookA": "They take {n} from the {a}.", "tookB": "They take {n} from the {b}.", "mine": "Bet", "next": "Next round", "who": "See who wins", "win": "The {a} win", "lost": "The {b} have run out of chips.", "again": "Rematch", "reset": "Start over", "sure": "Tap again to erase this game", "wait": "Translating the answers…", "fail": "The lies couldn’t be translated. All three answers are shown in the original language.", "mt": "If you switch language, MyMemory translates the lies online.", "write": "Write in English, or switch the flag."}};
+const W={"ca": {"title": "Nit de fanals", "teams": ["Vermells", "Blaus"], "chips": "fitxes", "chip": "fitxa", "r1": "Dos equips, un o dos mòbils i 10 fitxes cadascun. Un equip rep una frase començada amb el final de veritat, que sembla mentida, i s’inventa dos finals més. El mòbil els barreja i l’altre equip aposta quin és el bo.", "r2": "Si l’encerten, prenen les fitxes apostades a l’altre equip. Si cauen a la trampa, les perden. Guanya qui es queda totes les fitxes.", "start": "Comença", "pass_": "Mòbil per als {a}", "look": "Els {b} no miren: ara surt una dada increïble i us toca inventar-ne dues més.", "see": "Veure la frase", "read": "Només per als {a}. Aquest és el final de veritat. Inventeu-ne dos més que també puguin colar.", "true": "Certa", "l1": "Primera mentida", "l2": "Segona mentida", "hide": "Barrejar i passar als {b}", "swap": "Ja la sabíem, una altra", "less": "Una fitxa menys", "more": "Una fitxa més", "choose": "Trieu una resposta", "bet": "Apostar per la {x}", "all": "Apostar-ho tot", "hit": "Els {b} l’encerten!", "miss": "Els {a} us l’han colada!", "tookA": "Prenen {n} als {a}.", "tookB": "Prenen {n} als {b}.", "mine": "Aposta", "next": "Ronda següent", "who": "Veure qui guanya", "win": "Guanyen els {a}", "lost": "Els {b} s’han quedat sense fitxes.", "again": "Revenja", "reset": "Començar de zero", "sure": "Torna-ho a prémer per esborrar la partida", "wait": "Traduint les respostes…", "fail": "No s’han pogut traduir les mentides. Les tres respostes surten en l’idioma original.", "mt": "Les mentides, si canvieu d’idioma, les tradueix MyMemory per internet.", "write": "Escriviu en català, o canvieu la bandera.", "one": "Jugar amb un sol mòbil", "two": "Jugar amb dos mòbils", "havecode": "Tinc un codi", "join": "Entrar", "code": "Codi", "invite": "Escanegeu-lo amb l’altre mòbil", "inv2": "O obriu la web a l’altre mòbil i escriviu-hi aquest codi. Aquest mòbil és el dels Vermells. La partida comença quan entrin els Blaus.", "copy": "Copiar l’enllaç", "copied": "Copiat", "conn": "Connectant…", "find": "Buscant la partida…", "nofind": "No trobo la partida. Reviseu el codi i que l’altre mòbil tingui la web oberta.", "off": "Sense connexió. Reconnectant…", "leave": "Sortir de la partida", "sureleave": "Torna-ho a prémer per sortir", "turn": "Us toca inventar", "look2": "Us sortirà una dada increïble i n’heu d’inventar dues més.", "waitread": "Els {a} s’estan inventant dues mentides…", "soon": "De seguida us arribaran les tres respostes.", "send": "Barrejar i enviar als {b}", "watch": "Els {b} estan apostant. Defenseu les vostres mentides!", "yourbet": "Quina és la de veritat?", "youhit": "L’heu encertat!", "youmiss": "Els l’heu colada!", "youtook": "Guanyeu {n}.", "youwin": "Heu guanyat!", "net": "Amb dos mòbils, la partida passa per un servei públic d’internet: no hi escriviu res privat."}, "es": {"title": "Noche de faroles", "teams": ["Rojos", "Azules"], "chips": "fichas", "chip": "ficha", "r1": "Dos equipos, uno o dos móviles y 10 fichas cada uno. Un equipo recibe una frase empezada con su final de verdad, que parece mentira, y se inventa dos finales más. El móvil los mezcla y el otro equipo apuesta cuál es el bueno.", "r2": "Si aciertan, se llevan las fichas apostadas del otro equipo. Si caen en la trampa, las pierden. Gana quien se quede con todas las fichas.", "start": "Empezar", "pass_": "Móvil para los {a}", "look": "Los {b} no miran: ahora sale un dato increíble y os toca inventar dos más.", "see": "Ver la frase", "read": "Solo para los {a}. Este es el final de verdad. Inventad dos más que también puedan colar.", "true": "Cierta", "l1": "Primera mentira", "l2": "Segunda mentira", "hide": "Mezclar y pasar a los {b}", "swap": "Ya la conocíamos, otra", "less": "Una ficha menos", "more": "Una ficha más", "choose": "Elegid una respuesta", "bet": "Apostar por la {x}", "all": "Apostarlo todo", "hit": "¡Los {b} aciertan!", "miss": "¡Los {a} os la han colado!", "tookA": "Se llevan {n} de los {a}.", "tookB": "Se llevan {n} de los {b}.", "mine": "Apuesta", "next": "Siguiente ronda", "who": "Ver quién gana", "win": "Ganan los {a}", "lost": "Los {b} se han quedado sin fichas.", "again": "Revancha", "reset": "Empezar de cero", "sure": "Pulsa otra vez para borrar la partida", "wait": "Traduciendo las respuestas…", "fail": "No se han podido traducir las mentiras. Las tres respuestas salen en el idioma original.", "mt": "Si cambiáis de idioma, las mentiras las traduce MyMemory por internet.", "write": "Escribid en castellano, o cambiad la bandera.", "one": "Jugar con un solo móvil", "two": "Jugar con dos móviles", "havecode": "Tengo un código", "join": "Entrar", "code": "Código", "invite": "Escaneadlo con el otro móvil", "inv2": "O abrid la web en el otro móvil y escribid este código. Este móvil es el de los Rojos. La partida empieza cuando entren los Azules.", "copy": "Copiar el enlace", "copied": "Copiado", "conn": "Conectando…", "find": "Buscando la partida…", "nofind": "No encuentro la partida. Revisad el código y que el otro móvil tenga la web abierta.", "off": "Sin conexión. Reconectando…", "leave": "Salir de la partida", "sureleave": "Pulsa otra vez para salir", "turn": "Os toca inventar", "look2": "Os saldrá un dato increíble y tenéis que inventar dos más.", "waitread": "Los {a} se están inventando dos mentiras…", "soon": "Enseguida os llegarán las tres respuestas.", "send": "Mezclar y enviar a los {b}", "watch": "Los {b} están apostando. ¡Defended vuestras mentiras!", "yourbet": "¿Cuál es la de verdad?", "youhit": "¡Habéis acertado!", "youmiss": "¡Se la habéis colado!", "youtook": "Ganáis {n}.", "youwin": "¡Habéis ganado!", "net": "Con dos móviles, la partida pasa por un servicio público de internet: no escribáis nada privado."}, "en": {"title": "Bluff night", "teams": ["Reds", "Blues"], "chips": "chips", "chip": "chip", "r1": "Two teams, one or two phones and 10 chips each. One team gets the start of a sentence with its true ending, which sounds made up, and invents two more endings. The phone shuffles them and the other team bets on the real one.", "r2": "If they’re right, they take the chips they bet from the other team. If they fall for a lie, they lose them. The team that ends up with all the chips wins.", "start": "Start", "pass_": "Phone to the {a}", "look": "{b}, look away: an unbelievable fact is coming up and the {a} must invent two more.", "see": "See the sentence", "read": "For the {a} only. This is the true ending. Make up two more that could pass for real.", "true": "True", "l1": "First lie", "l2": "Second lie", "hide": "Shuffle and pass to the {b}", "swap": "We knew that one, give us another", "less": "One chip fewer", "more": "One chip more", "choose": "Pick an answer", "bet": "Bet on {x}", "all": "Bet everything", "hit": "The {b} got it right!", "miss": "The {a} fooled you!", "tookA": "They take {n} from the {a}.", "tookB": "They take {n} from the {b}.", "mine": "Bet", "next": "Next round", "who": "See who wins", "win": "The {a} win", "lost": "The {b} have run out of chips.", "again": "Rematch", "reset": "Start over", "sure": "Tap again to erase this game", "wait": "Translating the answers…", "fail": "The lies couldn’t be translated. All three answers are shown in the original language.", "mt": "If you switch language, MyMemory translates the lies online.", "write": "Write in English, or switch the flag.", "one": "Play with one phone", "two": "Play with two phones", "havecode": "I have a code", "join": "Join", "code": "Code", "invite": "Scan it with the other phone", "inv2": "Or open the site on the other phone and type this code. This phone belongs to the Reds. The game starts when the Blues join.", "copy": "Copy link", "copied": "Copied", "conn": "Connecting…", "find": "Looking for the game…", "nofind": "Can’t find the game. Check the code, and that the other phone has the site open.", "off": "No connection. Reconnecting…", "leave": "Leave the game", "sureleave": "Tap again to leave", "turn": "Your turn to make things up", "look2": "You’ll get an unbelievable fact and must invent two more.", "waitread": "The {a} are making up two lies…", "soon": "The three answers will reach you soon.", "send": "Shuffle and send to the {b}", "watch": "The {b} are betting. Defend your lies!", "yourbet": "Which one is true?", "youhit": "You got it right!", "youmiss": "You fooled them!", "youtook": "You win {n}.", "youwin": "You win!", "net": "With two phones, the game goes through a public internet service, so don’t type anything private."}};
 const LAMP=`<svg viewBox="0 0 200 250" aria-hidden="true"><circle cx="100" cy="125" r="98" fill="#ffd23f" opacity=".22"/><circle cx="100" cy="125" r="72" fill="#ffd23f" opacity=".3"/><path d="M100 8v26" stroke="#20131a" stroke-width="8" stroke-linecap="round"/><path d="M52 74 82 34h36l30 40z" fill="#20131a"/><path d="M56 78h88l-14 118H70z" fill="#ffe99a"/><path d="M100 78h44l-14 118h-30z" fill="#ffd23f"/><path d="M100 176c-22 0-28-18-20-34 5-10 14-16 16-34 16 10 32 32 28 48-3 12-10 20-24 20z" fill="#f2672a"/><path d="M100 176c-10 0-13-9-9-17 3-6 7-9 8-17 8 6 14 16 12 23-1 7-5 11-11 11z" fill="#fff3c4"/><path d="M56 78 70 196M144 78l-14 118" stroke="#20131a" stroke-width="7"/><path d="M58 194h84l8 22H50z" fill="#20131a"/></svg>`;
 const FLAG={ca:'<path fill="#fcdd09" d="M0 0h36v24H0z"/><path stroke="#da121a" stroke-width="2.67" d="M0 4h36M0 9.33h36M0 14.67h36M0 20h36"/>',es:'<path fill="#c60b1e" d="M0 0h36v24H0z"/><path fill="#ffc400" d="M0 6h36v12H0z"/>',en:'<path fill="#012169" d="M0 0h36v24H0z"/><path stroke="#fff" stroke-width="5" d="m0 0 36 24M36 0 0 24"/><path stroke="#c8102e" stroke-width="2" d="m0 0 36 24M36 0 0 24"/><path stroke="#fff" stroke-width="8" d="M18 0v24M0 12h36"/><path stroke="#c8102e" stroke-width="5" d="M18 0v24M0 12h36"/>'};
 const NAME={ca:'Català',es:'Castellano',en:'English'},L='ABC',KEY='fanals3-vistes',SAVE='fanals4-partida',$=i=>document.getElementById(i);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let seen=get(KEY,[]);if(!Array.isArray(seen))seen=[];
 let lang=get('fanals-idioma','ca');if(!W[lang])lang='ca';
-let S,arm=0;
-const fresh=()=>({f:[10,10],t:0,step:'home',q:0,o:[0,1,2],pick:null,bet:1,fake:['',''],from:lang,tr:{}});
+let S,arm=0,room=null,cs=[],lost=false,copied=false;
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',clean=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,''),isCode=c=>c.length===6&&[...c].every(x=>ABC.includes(x));
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const topic=()=>'nit-de-fanals/v1/'+room.code,online=()=>cs.some(c=>c.connected);
+const load=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.append(e)});
+const fresh=()=>({f:[10,10],t:0,step:'home',q:0,o:[0,1,2],pick:null,bet:1,fake:['',''],from:lang,tr:{},n:0,by:0});
 const save=()=>put(SAVE,S);
 const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const tidy=s=>{s=s.trim().replace(/\s+/g,' ').replace(/([^.])\.+$/,'$1');return s.charAt(0).toUpperCase()+s.slice(1)};
@@ -668,7 +675,7 @@ const view=()=>lang===S.from||S.tr[lang]===0?S.from:lang;
 const opt=k=>{const v=view();return esc(k?(v===S.from?S.fake:S.tr[v])[k-1]:Q[v][S.q][1])};
 const pending=()=>view()!==S.from&&!S.tr[lang];
 async function translate(){
- const g=S,q=S.q,to=lang,from=S.from,fake=S.fake;let r=0;
+ const q=S.q,to=lang,from=S.from,fake=S.fake;let r=0;
  try{
   r=await Promise.all(fake.map(async s=>{
    const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
@@ -677,7 +684,7 @@ async function translate(){
     const e=document.createElement('textarea');e.innerHTML=j.responseData.translatedText;return tidy(e.value)}finally{clearTimeout(t)}}));
   if(!diff([Q[to][q][1],...r]))r=0;
  }catch{r=0}
- if(S!==g||S.q!==q||S.fake!==fake)return;
+ if(S.q!==q||S.fake.join('|')!==fake.join('|')||S.step==='read')return;
  S.tr[to]=r;save();if(lang===to&&(S.step==='bet'||S.step==='end'))render();
 }
 let busy='';
@@ -691,7 +698,58 @@ function draw(){
  S.fake=['',''];S.tr={};S.pick=null;S.bet=Math.min(3,S.f[1-S.t]);
 }
 const go=s=>{S.step=s;render();scrollTo(0,0)};
+// Partida amb dos mòbils: tot l'estat es publica i guanya sempre la versió més nova
+const newer=(a,b)=>a.n-b.n||a.by-b.by;
+const send=()=>{if(!room)return;const {tr,...x}=S,m=JSON.stringify(x);for(const c of cs)c.publish(topic(),m,{qos:1,retain:true})};
+const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
+const valid=x=>x&&int(x.n,1,1e9)&&int(x.by,0,1)&&['wait','pass','read','bet','end','win','closed'].includes(x.step)&&Array.isArray(x.f)&&x.f.length===2&&x.f.every(v=>int(v,0,20))&&x.f[0]+x.f[1]===20&&int(x.t,0,1)&&int(x.q,0,199)&&Array.isArray(x.o)&&[...x.o].sort().join()==='0,1,2'&&(x.pick===null||int(x.pick,0,2))&&int(x.bet,0,20)&&Array.isArray(x.fake)&&x.fake.length===2&&x.fake.every(v=>typeof v==='string'&&v.length<=100)&&Object.hasOwn(Q,x.from);
+function take(raw){
+ let x;try{x=JSON.parse(raw)}catch{return}
+ if(!room||!valid(x))return;
+ const d=newer(x,S);if(d<0)return send();if(!d)return;
+ if(x.step==='closed'){for(const c of cs)c.publish(topic(),'',{qos:1,retain:true});return leave()}
+ const {n,by,step,f,t,q,o,pick,bet,fake,from}=x,same=S.q===q&&S.fake.join('|')===fake.join('|')&&S.from===from,moved=S.step!==step;
+ S={n,by,step,f,t,q,o,pick,bet,fake,from,tr:same?S.tr:{}};lost=false;
+ if(step==='read'&&!seen.includes(q)){seen.push(q);put(KEY,seen)}
+ if(step==='wait'&&room.me===1){run('start');return}
+ render();if(moved)scrollTo(0,0);
+}
+async function connect(){
+ const r0=room;
+ try{if(!window.mqtt)await load('lib/mqtt.min.js')}catch{lost=true;return render()}
+ if(room!==r0||cs.length)return;
+ cs=BROKERS.map(u=>{
+  const c=mqtt.connect(u,{clientId:'fanals'+Math.random().toString(36).slice(2,12),reconnectPeriod:2000,connectTimeout:8000,keepalive:30});
+  c.on('connect',()=>{c.subscribe(topic(),{qos:1});if(S.n&&room)setTimeout(()=>room===r0&&S.n&&send(),1500);status()});
+  c.on('close',status);c.on('error',()=>{});c.on('message',(_,m)=>{if(room===r0&&m.length)take(m.toString())});return c});
+ setTimeout(()=>{if(room===r0&&S.step==='join'){lost=true;render()}},12000);
+}
+const status=()=>{const e=$('net');if(e&&room)e.textContent=online()?'':w('off')};
+function enter(code,me){
+ room={code,me};put('fanals-sala',room);history.replaceState(null,'','#'+code);lost=false;
+ S=fresh();S.step=me?'join':'wait';if(!me)S.n=1;
+ render();connect();
+}
+function leave(){
+ for(const c of cs)c.end(false);cs=[];room=null;copied=false;
+ try{localStorage.removeItem('fanals-sala')}catch{}
+ history.replaceState(null,'',location.pathname+location.search);S=fresh();render();
+}
+// Fa una acció i, si hi ha sala, la comparteix
+function run(a,x){
+ const n=S.n;acts[a]?.(x);
+ if(room&&['pass','read','bet','end','win'].includes(S.step)){S.n=n+1;S.by=room.me;save();send()}
+}
+const link=()=>location.origin+location.pathname+'#'+room.code;
+async function qr(){
+ const c=room?.code;try{if(!window.qrcode)await load('lib/qrcode.js');const e=$('qr');if(!e||room?.code!==c)return;const g=qrcode(0,'M');g.addData(link());g.make();e.innerHTML=g.createSvgTag({scalable:true,margin:2})}catch{}
+}
 const acts={
+ two(){enter(Array.from(crypto.getRandomValues(new Uint32Array(6)),v=>ABC[v%ABC.length]).join(''),0)},
+ code(){S.step='code';render();$('kc').focus()},
+ join(){const c=clean($('kc').value);if(isCode(c))enter(c,1)},
+ copy(){navigator.clipboard?.writeText(link()).then(()=>{copied=true;const e=$('view').querySelector('[data-a=copy]');if(e)e.textContent=w('copied')}).catch(()=>{})},
+ choose(i){S.pick=i;render()},
  start(){S=fresh();S.t=Math.random()*2|0;go('pass')},
  see(){draw();go('read')},
  swap(){draw();render()},
@@ -704,30 +762,43 @@ const acts={
 };
 function render(){
  save();
- const T=W[lang].teams,who=S.step==='bet'?1-S.t:S.t,home=S.step==='home',v=S.step==='bet'||S.step==='end'?view():lang,q=Q[v][S.q],wait=pending();
+ const T=W[lang].teams,me=room?room.me:-1,reader=me===S.t,who=room?me:S.step==='bet'?1-S.t:S.t,home=['home','code','join','wait'].includes(S.step),v=S.step==='bet'||S.step==='end'?view():lang,q=Q[v][S.q],wait=pending();
  document.documentElement.lang=lang;document.title=w('title');
- document.body.className='t'+(home?0:who);
+ document.body.className='t'+(room?me:home?0:who);
  $('langs').innerHTML=Object.keys(FLAG).map(k=>`<button data-l="${k}" aria-label="${NAME[k]}" aria-pressed="${k===lang}"><svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[k]}</svg></button>`).join('');
- $('score').style.display=$('reset').style.display=home?'none':'';
- clearTimeout(arm);arm=0;$('reset').textContent=w('reset');
+ $('score').style.display=home?'none':'';$('reset').style.display=home&&!room&&S.step!=='code'?'none':'';
+ clearTimeout(arm);arm=0;const rs=room||S.step==='code'?'leave':'reset';$('reset').textContent=w(rs);$('net').textContent=room&&S.step!=='join'&&cs.length&&!online()?w('off'):'';
  $('score').innerHTML=T.map((n,i)=>`<div class="${i===who?'on':''}">${n}<span class="n" aria-label="${S.f[i]} ${w('chips')}">${S.f[i]}</span></div>`).join('');
  const b=(a,t,x='')=>`<button data-a="${a}" ${x}>${t}</button>`;
  const note=S.step==='bet'||S.step==='end'?(wait?`<p class="note" role="status">${w('wait')}</p>`:S.tr[lang]===0&&lang!==S.from?`<p class="note" role="status">${w('fail')}</p>`:''):'';
+ const idle=()=>`${LAMP}<h1>${w('waitread')}</h1><p>${w('soon')}</p>`;
  $('view').innerHTML={
- home:()=>`${LAMP}<h1>${w('title')}</h1><p>${w('r1')}</p><p>${w('r2')}</p>${b('start',w('start'))}<p class="note">${w('mt')}</p>`,
- pass:()=>`${LAMP}<h1>${w('pass_')}</h1><p>${w('look')}</p>${b('see',w('see'))}`,
- read:()=>`<p>${w('read')} ${w('write')}</p><div class="card"><h2>${Q[lang][S.q][0]}</h2><div class="a ok">${Q[lang][S.q][1]}<small>${w('true')}</small></div>${[0,1].map(i=>`<label for="f${i}">${w(i?'l2':'l1')}<input id="f${i}" data-f="${i}" maxlength="80" autocomplete="off" enterkeyhint="${i?'done':'next'}" value="${esc(S.fake[i])}"></label>`).join('')}</div>${b('hide',w('hide'),ready()?'':'disabled')}${b('swap',w('swap'),'class="plain"')}`,
- bet:()=>`${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<button class="a ${S.pick===i?'sel':''}" data-p="${i}" aria-pressed="${S.pick===i}" ${wait?'disabled':''}><b>${L[i]}</b>${wait?'…':opt(k)}</button>`).join('')}</div><div class="bet">${b('less','−',`aria-label="${w('less')}"`)}<div><span class="n">${S.bet}</span> ${w(S.bet===1?'chip':'chips')}</div>${b('more','+',`aria-label="${w('more')}"`)}</div>${b('lock',S.pick===null?w('choose'):w('bet',{x:L[S.pick]}),S.pick===null||wait?'disabled':'')}${b('all',w('all'),'class="plain"')}`,
- end:()=>{const ok=S.o[S.pick]===0;return `<h1>${w(ok?'hit':'miss')}</h1><p>${w(ok?'tookA':'tookB',{n:S.bet})}</p>${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${k?(S.pick===i?'bad':''):'ok'}"><b>${L[i]}</b>${wait&&k?'…':opt(k)}${k?(S.pick===i?`<small>${w('mine')}</small>`:''):`<small>${w('true')}</small>`}</div>`).join('')}<p>${Q[lang][S.q][2]}</p></div>${b('next',w(S.f[0]&&S.f[1]?'next':'who'))}`},
- win:()=>`${LAMP}<h1>${w('win')}</h1><p>${w('lost')}</p>${b('start',w('again'))}`
+ home:()=>`<div class="mini">${LAMP}</div><h1>${w('title')}</h1><p>${w('r1')}</p><p>${w('r2')}</p>${b('start',w('one'))}${b('two',w('two'))}${b('code',w('havecode'),'class="plain"')}<p class="note">${w('mt')} ${w('net')}</p>`,
+ code:()=>`<h1>${w('havecode')}</h1><label for="kc">${w('code')}<input id="kc" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:28px;letter-spacing:.2em;text-transform:uppercase"></label>${b('join',w('join'))}`,
+ join:()=>`${LAMP}<h1>${w('find')}</h1><p>${lost?w('nofind'):''}</p>`,
+ wait:()=>`<h1>${w('invite')}</h1><div id="qr"></div><p class="n" style="text-align:center;letter-spacing:.15em">${room?room.code:''}</p>${b('copy',w(copied?'copied':'copy'))}<p>${w('inv2')}</p>`,
+ pass:()=>room?(reader?`${LAMP}<h1>${w('turn')}</h1><p>${w('look2')}</p>${b('see',w('see'))}`:idle()):`${LAMP}<h1>${w('pass_')}</h1><p>${w('look')}</p>${b('see',w('see'))}`,
+ read:()=>room&&!reader?idle():`<p>${w('read')} ${w('write')}</p><div class="card"><h2>${Q[lang][S.q][0]}</h2><div class="a ok">${Q[lang][S.q][1]}<small>${w('true')}</small></div>${[0,1].map(i=>`<label for="f${i}">${w(i?'l2':'l1')}<input id="f${i}" data-f="${i}" maxlength="80" autocomplete="off" enterkeyhint="${i?'done':'next'}" value="${esc(S.fake[i])}"></label>`).join('')}</div>${b('hide',w(room?'send':'hide'),ready()?'':'disabled')}${b('swap',w('swap'),'class="plain"')}`,
+ bet:()=>room&&reader?`<p>${w('watch')}</p>${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${S.pick===i?'sel':''}"><b>${L[i]}</b>${wait?'…':opt(k)}${S.pick===i?`<small>${S.bet} ${w(S.bet===1?'chip':'chips')}</small>`:''}</div>`).join('')}</div>`:`${room?`<p>${w('yourbet')}</p>`:''}${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<button class="a ${S.pick===i?'sel':''}" data-p="${i}" aria-pressed="${S.pick===i}" ${wait?'disabled':''}><b>${L[i]}</b>${wait?'…':opt(k)}</button>`).join('')}</div><div class="bet">${b('less','−',`aria-label="${w('less')}"`)}<div><span class="n">${S.bet}</span> ${w(S.bet===1?'chip':'chips')}</div>${b('more','+',`aria-label="${w('more')}"`)}</div>${b('lock',S.pick===null?w('choose'):w('bet',{x:L[S.pick]}),S.pick===null||wait?'disabled':'')}${b('all',w('all'),'class="plain"')}`,
+ end:()=>{const ok=S.o[S.pick]===0;const mine=room&&ok===!reader;return `<h1>${w(mine?(ok?'youhit':'youmiss'):ok?'hit':'miss')}</h1><p>${w(mine?'youtook':ok?'tookA':'tookB',{n:S.bet})}</p>${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${k?(S.pick===i?'bad':''):'ok'}"><b>${L[i]}</b>${wait&&k?'…':opt(k)}${k?(S.pick===i?`<small>${w('mine')}</small>`:''):`<small>${w('true')}</small>`}</div>`).join('')}<p>${Q[lang][S.q][2]}</p></div>${b('next',w(S.f[0]&&S.f[1]?'next':'who'))}`},
+ win:()=>`${LAMP}<h1>${w(room&&reader?'youwin':'win')}</h1><p>${w('lost')}</p>${b('start',w('again'))}`
  }[S.step]();
+ if(S.step==='wait')qr();
  need();
 }
 $('langs').onclick=e=>{const x=e.target.closest('button');if(!x)return;lang=x.dataset.l;put('fanals-idioma',lang);if(S.tr[lang]===0)delete S.tr[lang];render()};
-$('view').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.p){S.pick=+x.dataset.p;render()}else acts[x.dataset.a]?.()};
+$('view').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.p)run('choose',+x.dataset.p);else run(x.dataset.a)};
 $('view').oninput=e=>{const f=e.target.dataset.f;if(f===undefined)return;S.fake[f]=e.target.value;save();$('view').querySelector('[data-a=hide]').disabled=!ready()};
-$('view').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.f){e.preventDefault();e.target.dataset.f==='0'?$('f1').focus():e.target.blur()}};
-$('reset').onclick=()=>{if(arm){S=fresh();render()}else{$('reset').textContent=w('sure');arm=setTimeout(()=>{arm=0;$('reset').textContent=w('reset')},3000)}};
+$('view').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='kc')return run('join');if(e.key==='Enter'&&e.target.dataset.f){e.preventDefault();e.target.dataset.f==='0'?$('f1').focus():e.target.blur()}};
+$('reset').onclick=()=>{
+ if(S.step==='code'||S.step==='join')return leave();
+ if(arm){clearTimeout(arm);if(room){S.step='closed';S.n++;S.by=room.me;send();leave()}else{S=fresh();render()}}
+ else{$('reset').textContent=w(room?'sureleave':'sure');arm=setTimeout(()=>{arm=0;$('reset').textContent=w(room?'leave':'reset')},3000)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const c of cs)if(!c.connected)c.reconnect()});
+addEventListener('hashchange',()=>{const c=clean(location.hash);if(isCode(c)&&c!==room?.code){for(const k of cs)k.end(true);cs=[];enter(c,1)}});
 S=get(SAVE,null);if(!S?.f||!S.tr||!Q.ca[S.q])S=fresh();
-render();
+const old=get('fanals-sala',null),hc=clean(location.hash);
+if(isCode(hc)&&old?.code!==hc)enter(hc,1);
+else if(old&&isCode(old.code)&&int(old.me,0,1)&&(S.step==='join'||S.n)){room=old;history.replaceState(null,'','#'+old.code);render();connect()}
+else{if(S.n||['join','wait','closed','code'].includes(S.step))S=fresh();render()}
 }</script></body></html>
