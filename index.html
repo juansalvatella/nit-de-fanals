@@ -33,15 +33,21 @@ label{display:grid;gap:4px;font-size:15px}
 .sel{background:var(--ink);color:#fff}
 .bet{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;gap:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{display:flex;gap:4px;justify-content:flex-end}
+nav button{background:none;padding:6px;min-height:44px;width:52px;border-radius:10px;opacity:.6;display:grid;place-items:center}
+nav button[aria-pressed=true]{opacity:1;background:#fff}
+nav svg{width:36px;height:24px;border-radius:3px;display:block}
+.note{font-size:14px}
 </style></head><body>
 <main>
+<nav id="langs" aria-label="Idioma"></nav>
 <div id="score" aria-live="polite"></div>
 <div id="view"><h1>Nit de fanals</h1><p>Carregant la partida…</p></div>
 <button class="plain" id="reset">Començar de zero</button>
 </main>
 <script>{
-// frase començada | resposta certa | curiositat
-const Q=`Els uombats d'Austràlia són famosos per…|Fer caques en forma de cub|Les fan servir per marcar el territori.
+// frase començada | final cert | curiositat
+const Q={ca:`Els uombats d'Austràlia són famosos per…|Fer caques en forma de cub|Les fan servir per marcar el territori.
 Els veïns de Longyearbyen, a Noruega, fa dècades que no poden…|Ser enterrats al poble|El permagel no deixa descompondre els cossos.
 El gat Stubbs va ser conegut a Talkeetna, Alaska, per…|Ser-ne l'alcalde honorífic|Ho va ser durant gairebé vint anys.
 El pingüí Nils Olav, del zoo d'Edimburg, és famós per…|Tenir rang de general a la Guàrdia Reial noruega|Passa revista a les tropes quan el visiten.
@@ -240,61 +246,488 @@ El violinista Joshua Bell va fer un experiment al metro de Washington: va tocar 
 El 1956 i el 1958, Thomas Fitzpatrick, de Nova York, es va fer famós per…|Aterrar amb avioneta davant d'un bar|Havia begut, i era una aposta.
 Larry Walters es va fer famós a Los Angeles el 1982 per…|Volar en una cadira amb globus|Va arribar a uns 4.500 metres.
 El 1957, la BBC va fer creure a molts espectadors que a Suïssa…|Els espaguetis creixien als arbres|Era una broma del dia dels Innocents anglès.
-La novel·la francesa La disparition, de Georges Perec, és famosa perquè…|No té cap lletra E|Té unes 300 pàgines.`.split('\n').map(l=>l.split('|'));
-const T=['Vermells','Blaus'],L='ABC',KEY='fanals3-vistes',SAVE='fanals3-partida',$=i=>document.getElementById(i);
+La novel·la francesa La disparition, de Georges Perec, és famosa perquè…|No té cap lletra E|Té unes 300 pàgines.`,
+es:`Los uómbats de Australia son famosos por…|Hacer cacas con forma de cubo|Las usan para marcar el territorio.
+Los vecinos de Longyearbyen, en Noruega, llevan décadas sin poder…|Ser enterrados en el pueblo|El permafrost no deja que los cuerpos se descompongan.
+El gato Stubbs fue conocido en Talkeetna, Alaska, por…|Ser su alcalde honorífico|Lo fue durante casi veinte años.
+El pingüino Nils Olav, del zoo de Edimburgo, es famoso por…|Tener rango de general en la Guardia Real noruega|Pasa revista a las tropas cuando lo visitan.
+El banco italiano Credito Emiliano es conocido por…|Aceptar queso parmesano como garantía|Guarda cientos de miles de piezas.
+La isla de Hideaway, en Vanuatu, es famosa por…|Tener una oficina de correos bajo el mar|Desde allí se envían postales impermeables.
+En la isla Christmas han construido puentes y túneles para que…|Crucen los cangrejos|Cada año migran millones.
+Cada primavera, en Cooper's Hill, Inglaterra, decenas de personas…|Persiguen un queso cuesta abajo|A menudo hay lesionados.
+Sonkajärvi, en Finlandia, acoge cada año el campeonato del mundo de…|Correr cargando con la esposa|El premio tradicional es su peso en cerveza.
+La ciudad finlandesa de Oulu acoge el campeonato del mundo de…|Tocar una guitarra invisible|Se celebra desde 1996.
+Llanwrtyd Wells, en Gales, organiza cada año un campeonato de…|Bucear en un pantano sucio|Se nada con tubo y aletas, sin brazadas normales.
+En Montpelier, Vermont, los niños compitieron durante décadas por…|Tener las zapatillas más apestosas|Había un jurado que las olía.
+El binturong, un mamífero asiático, es conocido porque…|Su orina huele a palomitas|Comparte una molécula con el maíz tostado.
+La tortuga del río Fitzroy, en Australia, es famosa por…|Respirar por el culo|Absorbe oxígeno del agua por la cloaca.
+Los bogavantes se comunican entre ellos…|Meándose en la cara|La orina les sale cerca de las antenas.
+Para comer, muchas estrellas de mar…|Sacan el estómago fuera|Digieren la presa antes de tragársela.
+Cuando se siente amenazado, el pepino de mar…|Expulsa sus propias tripas|Después le vuelven a crecer.
+Cuando lo quieren cazar, el lagarto cornudo…|Dispara sangre por los ojos|Puede llegar a más de un metro.
+Para defenderse, la rana peluda de Camerún…|Se rompe los huesos y los usa de garras|Le atraviesan la piel de los dedos.
+Para conquistar a su pareja, los pingüinos de Adelia…|Le llevan piedras|Sirven para hacer el nido, y a veces las roban.
+Algunas arañas macho evitan que la hembra se las coma…|Haciéndole un regalo envuelto|Es un insecto envuelto en seda. Algunos hacen trampa.
+El pollo Mike, de Colorado, se hizo famoso por…|Vivir 18 meses sin cabeza|Lo alimentaban con un cuentagotas.
+Cuando se hace daño o envejece, la medusa Turritopsis dohrnii…|Vuelve a ser joven|Por eso la llaman la medusa inmortal.
+La almeja Ming, de 507 años, murió porque…|Los científicos la manipularon para saber su edad|La recogieron en Islandia en 2006.
+Un equipo de la Universidad de Washington demostró que los cuervos…|Recuerdan la cara de quien les ha hecho daño|Los investigadores se pusieron máscaras para probarlo.
+En Japón, un equipo ganó un Ig Nobel por enseñar a las palomas a…|Distinguir a Monet de Picasso|Fue en 1995.
+Unos científicos de la Universidad de Richmond, en Estados Unidos, enseñaron a unas ratas a…|Conducir coches pequeños|Parecía que las relajaba.
+Unos científicos de Berlín descubrieron que las ratas disfrutan…|Jugando al escondite|Daban saltitos cuando las encontraban.
+Un estudio con setenta perros concluyó que prefieren…|Hacer caca alineados con el campo magnético|Ganó un Ig Nobel en 2014.
+En la Gran Bretaña industrial, el trabajo de los «knocker-uppers» era…|Despertar a la gente llamando a la ventana|Algunos disparaban guisantes.
+En la Segunda Guerra Mundial, Estados Unidos hizo pruebas con murciélagos para…|Llevar bombas incendiarias|Un día se escaparon algunos y quemaron una base propia.
+El proyecto británico Habakkuk quería construir…|Un portaaviones de hielo y serrín|Hicieron un prototipo en un lago canadiense.
+La operación Acoustic Kitty de la CIA consistía en…|Usar gatos como micrófonos|Se canceló en 1967.
+Para sabotear a los nazis, los servicios secretos británicos llenaron de explosivos…|Ratas muertas|Los alemanes las descubrieron y buscaron muchas más.
+El boticario alemán Julius Neubronner pasó a la historia por…|Poner cámaras de fotos a las palomas|Patentó el sistema en 1908.
+Al papa Formoso se le recuerda porque, meses después de morir…|Lo desenterraron para juzgarlo|Lo sentaron vestido de papa, en el año 897.
+Cuando unos piratas secuestraron a Julio César, él…|Se ofendió porque pedían poco rescate|Cuando lo liberaron, los hizo crucificar.
+Según una anécdota famosa, en 1807 Napoleón tuvo que huir…|De un ataque de conejos|Eran domésticos y corrieron hacia él.
+Según la tradición, en 1325 Módena y Bolonia fueron a la guerra…|Por un cubo|Todavía se conserva uno en Módena.
+En el verano de 1518, cientos de vecinos de Estrasburgo…|No podían parar de bailar|Aún no se sabe la causa.
+Según Heródoto, cuando se moría el gato de casa, los egipcios…|Se afeitaban las cejas|Si se moría el perro, se afeitaban todo el cuerpo.
+En la Rusia de Pedro el Grande, los hombres pagaban un impuesto por…|Llevar barba|Recibían una ficha como comprobante.
+En Inglaterra, en 1696, se creó un impuesto sobre…|Las ventanas|Mucha gente las tapió.
+Los pintores europeos hacían un tono marrón muy apreciado con…|Momias egipcias molidas|Se vendió hasta el siglo XX.
+Después de la batalla de Waterloo, mucha gente fue al campo de batalla a…|Arrancar dientes a los muertos|Se vendían para hacer dentaduras.
+George Washington tuvo una dentadura hecha con…|Dientes humanos y marfil|El mito de la madera es falso.
+En el siglo XVIII, en Inglaterra, la gente con pretensiones alquilaba para sus fiestas…|Una piña|No se la comían: solo la lucían.
+Como en Cambridge estaban prohibidos los perros, Lord Byron…|Se llevó un oso|Lo paseaba atado con una cadena.
+En 1969, Salvador Dalí se dejó ver en París…|Paseando un oso hormiguero|Quedó la fotografía.
+En 1936, Dalí estuvo a punto de asfixiarse en Londres mientras…|Daba una conferencia vestido de buzo|Quería bajar al inconsciente.
+En 1955, Dalí llegó a una conferencia en París con un Rolls-Royce…|Lleno de coliflores|Se dice que había unos 500 kilos.
+Según su secretario, Beethoven empezaba el día…|Contando 60 granos de café|Quería exactamente esos por taza.
+Alfred Hitchcock decía que lo que más miedo le daba eran…|Los huevos|Aseguraba que nunca había probado uno.
+El patólogo que hizo la autopsia a Einstein es conocido por…|Quedarse con su cerebro|Lo guardó durante años en tarros.
+El alce del astrónomo Tycho Brahe murió, según se cuenta…|Cayendo por una escalera borracho de cerveza|Pasó en una cena en un castillo.
+El astrónomo Tycho Brahe llevaba una nariz de metal porque…|La había perdido en un duelo|La pelea habría empezado por matemáticas.
+El naturalista William Buckland quería pasar a la historia por…|Comerse todos los animales|Se dice que también se comió el corazón de un rey de Francia.
+A los seguidores de Pitágoras, según la tradición, les estaba prohibido…|Comer habas|Hay quien dice que él murió por no pisar un campo de ellas.
+Según la leyenda, el dramaturgo griego Esquilo murió cuando…|Le cayó una tortuga en la cabeza|Un águila la habría confundido con una roca.
+Según la leyenda, el filósofo Crisipo murió de risa…|Viendo a un burro que comía higos|Pidió que le dieran vino para bajarlos.
+El Museo Galileo de Florencia es conocido por exponer…|Un dedo de Galileo|Se lo cortaron casi cien años después de morir.
+De joven, el papa Francisco se ganó la vida…|De portero de discoteca|Lo contó él mismo.
+Cuando nació el servicio de paquetes de Estados Unidos, en 1913, algunas familias lo aprovecharon para…|Enviar a sus hijos|Los llevaban carteros conocidos, hasta que se prohibió.
+En 1849, Henry Brown escapó de la esclavitud…|Enviándose por correo en una caja|El viaje hasta Filadelfia duró unas 27 horas.
+El estafador Victor Lustig es famoso por haber…|Vendido la Torre Eiffel como chatarra|Lo intentó dos veces.
+En 2011 y 2012, unos ladrones de Quebec se hicieron famosos por robar…|Unas 3.000 toneladas de sirope de arce|Era de la reserva estratégica.
+En 1919, una ola mató a 21 personas en Boston. Era una ola de…|Melaza|Reventó un depósito gigante.
+En 1814, ocho personas murieron en Londres por culpa…|De una inundación de cerveza|Reventó una cuba en una cervecería.
+Centralia, en Pensilvania, es casi un pueblo fantasma porque…|Hace décadas que arde por debajo|En 1962 se incendió una mina de carbón.
+Durante el Nyepi, el año nuevo de Bali, todo el mundo…|Tiene que quedarse en casa en silencio|Hasta cierra el aeropuerto.
+Durante la fiesta del Colacho, en Castrillo de Murcia, los hombres disfrazados de diablo…|Saltan por encima de bebés|Dicen que así los protegen.
+El 3 de septiembre de 1967, a las cinco de la mañana, todos los conductores suecos…|Cambiaron de carril|Pasaron a conducir por la derecha.
+En 1922, en Nueva York hubo días de disturbios porque algunos hombres…|Llevaban sombrero de paja pasado el verano|Bandas de jóvenes se los arrancaban.
+En Suiza, por ley, no puedes…|Tener una sola cobaya|Son animales sociales y necesitan compañía.
+En Turín, una ordenanza municipal obliga a la gente a…|Pasear al perro tres veces al día|Quien no lo hace se expone a una multa.
+En 1992, Singapur prohibió…|Vender chicles|Hoy se permiten algunos terapéuticos.
+Las casas tradicionales de Bután son famosas porque en la fachada pintan…|Penes|Protegen de los malos espíritus.
+La bandera de Mozambique es conocida porque en ella sale…|Un fusil AK-47|Está junto a una azada y un libro.
+En la isla de Yap, en Micronesia, usaban como moneda…|Discos de piedra gigantes|Cambiaban de dueño sin moverse del sitio.
+En 2009, el banco central de Zimbabue se hizo famoso por…|Imprimir un billete de cien billones|La inflación estaba descontrolada.
+Laszlo Hanyecz pasó a la historia en 2010 por…|Pagar 10.000 bitcoins por dos pizzas|Se celebra cada 22 de mayo.
+En 2008, el alcalde de una ciudad turca dijo que demandaría a unos productores de cine porque…|La ciudad se llama Batman|Hay una provincia con el mismo nombre.
+En 2021, los vecinos de un pueblo austriaco celebraron que…|El pueblo dejara de llamarse Fucking|Los turistas les robaban los carteles. Ahora es Fugging.
+En 2016, una votación por internet hizo famoso un barco científico británico porque el nombre ganador era…|Boaty McBoatface|Al final se lo pusieron a un pequeño submarino.
+El monumento más conocido de Enterprise, en Alabama, está dedicado a…|Una plaga de escarabajos|Tuvieron que cambiar de cultivo y se enriquecieron.
+En Novosibirsk, Rusia, hay una estatua de un ratón que…|Hace punto con una cadena de ADN|Es un homenaje a los ratones de laboratorio.
+La Universidad de Queensland es famosa porque desde 1927…|Espera a que caiga brea de un embudo|Cae una gota cada década, más o menos.
+En 1965, el astronauta John Young se metió en un lío por…|Llevar un bocadillo a escondidas al espacio|Las migas podían dañar la nave.
+Los astronautas del Apolo dejaron en la Luna unas 96 bolsas de…|Excrementos y residuos|Hay científicos que querrían recuperarlas.
+En 1979, un municipio australiano multó a la NASA por…|Tirar basura|Eran trozos de la estación Skylab. 400 dólares.
+Según los científicos, en Neptuno probablemente…|Llueven diamantes|Se ha simulado en el laboratorio.
+El exoplaneta HD 189733 b es famoso porque probablemente…|Llueve cristal de lado|El viento va a miles de kilómetros por hora.
+Los astrónomos descubrieron que en el centro de la galaxia hay una sustancia que…|Da sabor a las frambuesas|Es el formiato de etilo, que también huele a ron.
+Los astronautas dicen que, al volver del espacio exterior, el traje huele a…|Carne asada y metal|También lo comparan con la soldadura.
+En 1971, el astronauta Alan Shepard aprovechó que estaba en la Luna para…|Jugar al golf|Había escondido la cabeza del palo en un calcetín.
+Unos científicos de California hicieron rayos X con material de oficina…|Desenrollando cinta adhesiva|Hay que hacerlo en una cámara de vacío.
+La flor gigante de Sumatra es famosa por…|Oler a cadáver|Atrae a los insectos que la polinizan.
+Algunos higos no maduran si dentro…|No muere una avispa|El higo la digiere con enzimas.
+El queso sardo casu marzu es famoso porque…|Se come con gusanos vivos|Pueden saltar unos quince centímetros.
+Uno de los cafés más caros del mundo, el kopi luwak, se hace con granos…|Cagados por una civeta|Es típico de Indonesia.
+El hákarl, plato típico de Islandia, se prepara…|Dejando pudrir un tiburón|Huele a amoniaco.
+En Japón, muchas familias celebran la Nochebuena…|Comiendo pollo de KFC|Viene de una campaña de publicidad de los años setenta.
+La cinta de correr se inventó, en las cárceles inglesas, para…|Castigar a los presos|Algunos pasaban en ella seis horas o más al día.
+En 1898, Bayer empezó a vender como jarabe para la tos…|Heroína|La marca era suya.
+En los años treinta, la marca francesa Tho-Radia vendía cremas de belleza con…|Radio radiactivo|Prometían una piel luminosa.
+William Morrison, dentista estadounidense, ayudó a inventar…|La máquina de algodón de azúcar|La presentaron en 1904.
+Fredric Baur, diseñador del tubo de Pringles, pidió que…|Lo enterraran en un tubo de Pringles|Metieron en uno parte de sus cenizas.
+Ed Headrick, padre del frisbee moderno, pidió que con sus cenizas…|Hicieran frisbees|La familia lo cumplió.
+En 2023, una empresa australiana presentó en un museo…|Una albóndiga de mamut|Nadie se atrevió a probarla.
+En 2024, alguien pagó 6,2 millones de dólares por…|Un plátano pegado con cinta|Y después se lo comió.
+En 1961, el artista Piero Manzoni se hizo famoso vendiendo…|Latas con su caca|Había 90, a precio de oro.
+En 1961, el MoMA tuvo 47 días un cuadro de Matisse…|Colgado del revés|Se dio cuenta una visitante.
+En 1964, el pintor Pierre Brassau recibió elogios de la crítica sueca hasta que se supo que…|Era un chimpancé|Era una broma de un periodista.
+La iglesia de Halberstadt, en Alemania, es famosa por…|Dar un concierto de 639 años|Es una pieza de John Cage y empezó en 2001.
+El poeta Gérard de Nerval era conocido en París por…|Pasear un bogavante con una cinta|Decía que no ladraba y que sabía secretos del mar.
+En 1386, en Falaise, Francia, juzgaron y ahorcaron…|A una cerda vestida de persona|La acusaban de matar a alguien.
+Según la leyenda, los pescadores de Hartlepool, Inglaterra, ahorcaron a un mono porque…|Pensaban que era un espía francés|Fue durante las guerras napoleónicas.
+En 2002, los vecinos de Hartlepool eligieron como alcalde…|A la mascota del club de fútbol|Iba vestido de mono y prometía plátanos.
+En 1959, en las elecciones de São Paulo, unos 100.000 votantes eligieron…|A un rinoceronte|Era una hembra del zoo, Cacareco.
+En 1967, en Picoazá, Ecuador, «ganó» las elecciones…|Una marca de polvos para los pies|El anuncio pedía el voto para Pulvapies.
+El soldado japonés Hiroo Onoda pasó casi treinta años en la selva porque…|No se creía que la guerra hubiera acabado|Se rindió en 1974, cuando fue a buscarlo su antiguo superior.
+Desde 2017, el río Whanganui, en Nueva Zelanda, tiene…|Los mismos derechos que una persona|Lo reclamaban los maoríes.
+Durante décadas, Canadá y Dinamarca se disputaron la isla Hans…|Dejando allí botellas de licor|Se la repartieron en 2022.
+En el pueblo de Baarle, entre Bélgica y los Países Bajos, hay casas…|Partidas por la frontera|La puerta principal decide el país.
+En el aeropuerto de San Francisco, LiLou es famosa por…|Ser una cerda que calma a los pasajeros|Lleva las uñas pintadas.
+Las personas con el síndrome de Cotard…|Creen que están muertas|Algunas dejan de comer.
+Las personas con el síndrome del acento extranjero…|Hablan como si fueran de otro país|Suele ocurrir tras una lesión cerebral.
+Cuando salen al sol, entre un 18 y un 35% de las personas…|Estornudan|Es hereditario y se llama reflejo fótico.
+Cuando están en el espacio, los astronautas…|Crecen unos centímetros|Al volver los pierden.
+Robert Chesebrough, inventor de la vaselina, aseguraba que cada día…|Se comía una cucharada|Vivió 96 años.
+El plástico de burbujas se inventó en 1957 para…|Empapelar paredes|No lo quería nadie.
+La plastilina Play-Doh se creó para…|Limpiar el papel pintado|Quitaba el hollín de las paredes.
+La Viagra se descubrió cuando unos científicos intentaban…|Curar la angina de pecho|Se cuenta que los voluntarios no querían devolver las pastillas.
+El primer objeto vendido en la web que luego sería eBay fue…|Un puntero láser roto|El comprador los coleccionaba.
+Cuando duermen, muchas nutrias marinas…|Se dan la mano|Así no se las lleva la corriente.
+Los koalas podrían confundir a la policía porque…|Tienen huellas dactilares como las nuestras|Cuesta distinguirlas incluso al microscopio.
+Para pasar el invierno, la rana de bosque de Alaska…|Se congela|El corazón se le para y vuelve a latir en primavera.
+En 1947, un ordenador de Harvard se estropeó porque…|Había una polilla dentro|La pegaron en el cuaderno: «primer bug».
+La primera webcam de la historia, en Cambridge, se instaló para…|Saber si quedaba café|Así no hacían el viaje en balde.
+Harald Blåtand, que dio nombre al Bluetooth, era…|Un rey vikingo con un diente oscuro|El logotipo son sus iniciales en runas.
+Antes de hacer coches deportivos, Ferruccio Lamborghini se dedicaba a…|Fabricar tractores|Se dice que Ferrari despreció sus consejos.
+Cuando empezó, en 1938, Samsung se dedicaba a…|Vender pescado seco y fideos|También vendía verduras.
+Antes de los coches, la familia Peugeot era conocida por…|Hacer molinillos de café|También los hizo de pimienta.
+En 1952, Israel pidió a Albert Einstein que…|Fuera su presidente|Lo rechazó.
+En 1932, el ejército australiano salió con ametralladoras a combatir…|A los emús|Y ganaron los emús.
+Wojtek, cabo del ejército polaco en la Segunda Guerra Mundial, era…|Un oso|Bebía cerveza y cargaba munición.
+A los aficionados del Barça los llaman culés porque…|Se les veía el culo desde la calle|Se sentaban en lo alto del muro del antiguo campo.
+Las lavanderías de la antigua Roma eran conocidas por lavar la ropa con…|Orina|Había recipientes en la calle.
+La guerra entre el Reino Unido y Zanzíbar, en 1896, es famosa porque…|Duró menos de una hora|Se considera la más corta de la historia.
+Hacia 1834, el médico estadounidense John Cook Bennett recomendaba el kétchup como…|Medicina|Incluso se vendió en pastillas.
+Hasta 1948, en los Juegos Olímpicos también daban medallas por…|Pintar cuadros y escribir poemas|Las daban desde 1912.
+En verano, la Torre Eiffel…|Crece unos 15 centímetros|El hierro se dilata.
+Las mariposas saben si una planta es buena…|Probándola con los pies|Tienen en ellos receptores del gusto.
+El tronco de Navidad catalán, cuando ya no le queda nada más, según la tradición…|Caga un arenque|O un ajo o un trozo de carbón, según la casa.
+Alejandro Finisterre, a quien se atribuye el futbolín español, decía que lo ideó para…|Niños heridos que no podían jugar al fútbol|Estaban en un hospital durante la Guerra Civil.
+Los primeros en jugar al baloncesto, en 1891, tenían un problema…|Había que subir a buscar la pelota|Las cestas tenían fondo: eran de melocotones.
+Cuando unos científicos siguieron de cerca un hormiguero, vieron que casi la mitad de las hormigas…|No hacían nada|Era un estudio de la Universidad de Arizona.
+En la isla de Tanna, en Vanuatu, una tribu era famosa por adorar…|Al príncipe Felipe de Inglaterra|Lo consideraban un espíritu salido de la montaña.
+En la isla de Tashirojima, en Japón, hay…|Muchos más gatos que personas|Hay un santuario dedicado a los gatos.
+A la isla japonesa de Okunoshima, los turistas van a…|Que los persigan los conejos|Antes se fabricaba allí gas venenoso.
+Los macacos de Jigokudani, en Japón, son famosos por…|Bañarse en aguas termales|Empezaron a hacerlo en los años sesenta.
+Los macacos de la isla japonesa de Koshima son famosos por…|Lavar los boniatos en el mar|Empezó una hembra joven, Imo.
+Los macacos del templo de Uluwatu, en Bali, son famosos por…|Robar y pedir un rescate|Devuelven el objeto a cambio de comida.
+Los macacos de Lopburi, en Tailandia, son conocidos porque cada año…|Les preparan un banquete|Hay toneladas de fruta y verdura.
+Los delfines de Shark Bay, en Australia, son famosos por…|Ponerse esponjas en el morro|Los protegen cuando buscan comida en el fondo.
+Los delfines de Laguna, en Brasil, son famosos por…|Pescar en equipo con las personas|Avisan a los pescadores de cuándo lanzar la red.
+Las orcas del estrecho de Gibraltar se han hecho famosas por…|Romper timones de veleros|Empezó en 2020.
+En 1987, unas orcas del Pacífico pusieron de moda…|Llevar un salmón muerto en la cabeza|La moda duró unas semanas.
+Los cuervos de Nueva Caledonia son famosos por…|Fabricarse ganchos|Los hacen con ramitas para sacar larvas.
+Algunas rapaces del norte de Australia son conocidas por…|Propagar incendios|Llevan ramas encendidas para hacer salir a las presas.
+Los machos del pergolero satinado son famosos por…|Decorar con objetos azules|Ponen tapones, plumas y pajitas.
+El ave lira de Australia es famosa por imitar…|Motosierras y cámaras de fotos|También imita a decenas de pájaros.
+Las cacatúas de Sídney han aprendido a…|Abrir los contenedores de basura|Y los vecinos no encuentran la manera de evitarlo.
+Los pulpos de la Universidad de Otago, en Nueva Zelanda, se hicieron famosos por…|Apagar las luces con chorros de agua|Provocaban cortocircuitos.
+El pulpo Inky se hizo famoso en 2016 cuando…|Se escapó del acuario por un desagüe|Fue en Napier, Nueva Zelanda, y llegó al mar.
+El pulpo Paul, de un acuario alemán, se hizo famoso en 2010 por…|Adivinar resultados del Mundial|Acertó los ocho partidos que le preguntaron.
+El perro Bobbie, de Oregón, se hizo famoso en 1924 por…|Volver a casa caminando más de 4.000 kilómetros|Tardó unos seis meses.
+Hachiko, un perro de Tokio, es famoso porque…|Esperó a su amo muerto casi diez años|Iba cada día a la estación de Shibuya.
+El caballo Clever Hans se hizo famoso en Berlín por…|Hacer sumas con el casco|En realidad leía los gestos de quien preguntaba.
+El babuino Jack se hizo famoso en Sudáfrica en el siglo XIX por…|Trabajar en el ferrocarril|Cambiaba las señales y cobraba en parte en cerveza.
+La gorila Koko se hizo famosa por aprender signos y por…|Tener un gatito de mascota|Lo llamó All Ball.
+El chimpancé Santino, de un zoo sueco, se hizo famoso por…|Guardar piedras para tirarlas a los visitantes|Las preparaba antes de que abrieran.
+El elefante Hanno fue famoso en Roma hacia 1514 por…|Ser la mascota del papa|Era un regalo del rey de Portugal a León X.
+La jirafa Zarafa causó sensación en Francia en 1827 por…|Ir a pie de Marsella a París|Era un regalo del virrey de Egipto.
+La gata Félicette, de París, hizo historia en 1963 por…|Viajar al espacio|Es la única gata que ha estado allí.
+El gato Oscar, de una residencia de Rhode Island, se hizo famoso por…|Adivinar quién estaba a punto de morir|Se dormía a su lado.
+El gato Larry, en Londres, tiene un cargo oficial de…|Cazador de ratones del primer ministro|Vive en el 10 de Downing Street desde 2011.
+Un abogado de Texas se hizo famoso en 2021 porque en un juicio por videollamada…|Parecía un gato|No sabía quitar el filtro: «No soy un gato».
+Timothy Dexter, comerciante estadounidense del siglo XVIII, se hizo famoso por…|Fingir su muerte para ver quién lloraba|Y se enfadó con su mujer porque no lloraba bastante.
+Al emperador Norton se le recuerda en San Francisco porque en 1859…|Se proclamó emperador de Estados Unidos|Algunos locales aceptaban sus billetes.
+Gregor MacGregor, un aventurero escocés, se hizo rico en el siglo XIX…|Vendiendo tierras de un país inventado|El país se llamaba Poyais.
+Tarrare, un francés del siglo XVIII, fue famoso por…|Comérselo absolutamente todo|El ejército lo usó para tragarse mensajes.
+El francés Michel Lotito es famoso por haberse comido…|Una avioneta|Tardó unos dos años. Lo llamaban Monsieur Mangetout.
+Joseph Pujol, estrella del Moulin Rouge, llenaba el teatro…|Tirándose pedos|Su nombre artístico era Le Pétomane.
+El rey Adolfo Federico de Suecia murió en 1771, según se cuenta, porque…|Se comió catorce postres|Eran unos bollos llamados semla.
+El violinista Joshua Bell hizo un experimento en el metro de Washington: tocó con un Stradivarius y…|Casi nadie se paró|Recogió unos 32 dólares.
+En 1956 y 1958, Thomas Fitzpatrick, de Nueva York, se hizo famoso por…|Aterrizar con una avioneta delante de un bar|Había bebido, y era una apuesta.
+Larry Walters se hizo famoso en Los Ángeles en 1982 por…|Volar en una silla con globos|Llegó a unos 4.500 metros.
+En 1957, la BBC hizo creer a muchos espectadores que en Suiza…|Los espaguetis crecían en los árboles|Era una broma del día de los Inocentes inglés.
+La novela francesa La Disparition, de Georges Perec, es famosa porque…|No tiene ninguna letra E|Tiene unas 300 páginas.`,
+en:`The wombats of Australia are famous for…|Doing cube-shaped poos|They use them to mark their territory.
+For decades, the residents of Longyearbyen, Norway, haven't been allowed to…|Be buried in town|The permafrost stops bodies from decomposing.
+Stubbs the cat was well known in Talkeetna, Alaska, for…|Being its honorary mayor|He held the post for almost twenty years.
+Nils Olav, a penguin at Edinburgh Zoo, is famous for…|Holding the rank of general in the Norwegian King's Guard|He inspects the troops when they visit.
+The Italian bank Credito Emiliano is known for…|Accepting Parmesan cheese as collateral|It stores hundreds of thousands of wheels.
+Hideaway Island, in Vanuatu, is famous for…|Having an underwater post office|You can send waterproof postcards from it.
+Bridges and tunnels have been built on Christmas Island so that…|Crabs can cross|Millions of them migrate every year.
+Every spring at Cooper's Hill, England, dozens of people…|Chase a cheese downhill|Some of them often get injured.
+Every year Sonkajärvi, Finland, hosts the world championship of…|Racing while carrying your wife|The traditional prize is her weight in beer.
+The Finnish city of Oulu hosts the world championship of…|Playing an invisible guitar|It has been held since 1996.
+Every year Llanwrtyd Wells, in Wales, holds a championship of…|Snorkelling in a muddy bog|Swimmers use a snorkel and flippers, and no normal strokes.
+In Montpelier, Vermont, children competed for decades to…|Have the smelliest trainers|A panel of judges sniffed them.
+The binturong, an Asian mammal, is known because…|Its urine smells of popcorn|It shares a molecule with toasted corn.
+Australia's Fitzroy River turtle is famous for…|Breathing through its bum|It absorbs oxygen from the water.
+Lobsters communicate with each other by…|Peeing in each other's faces|Their urine comes out near their antennae.
+In order to eat, many starfish…|Push their stomach out|They digest their prey before swallowing it.
+When it feels threatened, the sea cucumber…|Shoots out its own guts|They grow back later.
+When something tries to eat it, the horned lizard…|Squirts blood from its eyes|It can reach more than a metre.
+To defend itself, Cameroon's hairy frog…|Breaks its own bones to use as claws|They come out through the skin of its toes.
+To win over a mate, Adélie penguins…|Bring them stones|They are for building the nest, and are sometimes stolen.
+Some male spiders avoid being eaten by the female by…|Giving her a wrapped present|It's an insect wrapped in silk. Some of them cheat.
+Mike the chicken, from Colorado, became famous for…|Living for 18 months without a head|He was fed with an eyedropper.
+When it gets hurt or old, the jellyfish Turritopsis dohrnii…|Becomes young again|That's why it's called the immortal jellyfish.
+Ming the clam, aged 507, died because…|Scientists handled it to find out its age|It was collected in Iceland in 2006.
+A University of Washington team showed that crows…|Remember the faces of people who wronged them|The researchers wore masks to test it.
+A Japanese team won an Ig Nobel Prize for teaching pigeons to…|Tell Monet from Picasso|That was in 1995.
+Scientists at the University of Richmond, in the US, taught rats to…|Drive tiny cars|It seemed to relax them.
+Scientists in Berlin discovered that rats enjoy…|Playing hide and seek|They jumped for joy when they were found.
+A study of seventy dogs concluded that they prefer to…|Poo in line with the magnetic field|It won an Ig Nobel Prize in 2014.
+In industrial Britain, the job of a “knocker-upper” was to…|Wake people by tapping on their window|Some of them shot peas at it.
+In the Second World War, the United States tested bats to…|Carry incendiary bombs|Some escaped one day and burned down a US base.
+Britain's Project Habakkuk aimed to build…|An aircraft carrier made of ice and sawdust|A prototype was built on a Canadian lake.
+The CIA's Operation Acoustic Kitty consisted of…|Using cats as microphones|It was cancelled in 1967.
+To sabotage the Nazis, the British secret services put explosives in…|Dead rats|The Germans found them and went looking for many more.
+The German apothecary Julius Neubronner went down in history for…|Putting cameras on pigeons|He patented the system in 1908.
+Pope Formosus is remembered because, months after he died…|They dug him up to put him on trial|He was seated in his papal robes, in the year 897.
+When pirates kidnapped Julius Caesar, he…|Was offended that the ransom was too low|Once he was freed, he had them crucified.
+According to a famous anecdote, in 1807 Napoleon had to flee from…|An attack by rabbits|They were tame and ran towards him.
+According to tradition, in 1325 Modena and Bologna went to war over…|A bucket|One is still on show in Modena.
+In the summer of 1518, hundreds of people in Strasbourg…|Couldn't stop dancing|Nobody knows the cause for sure.
+According to Herodotus, when the family cat died, Egyptians…|Shaved off their eyebrows|If the dog died, they shaved their whole body.
+In Peter the Great's Russia, men paid a tax for…|Having a beard|They got a token as proof of payment.
+In England, in 1696, a tax was introduced on…|Windows|Many people bricked theirs up.
+European painters made a much-loved brown paint out of…|Ground-up Egyptian mummies|It was sold until the 20th century.
+After the Battle of Waterloo, many people went to the battlefield to…|Pull teeth from the dead|They were sold to make dentures.
+George Washington had a set of dentures made of…|Human teeth and ivory|The story about wood is a myth.
+In 18th-century England, people with pretensions would rent for their parties…|A pineapple|They didn't eat it: they just showed it off.
+As dogs were banned at Cambridge, Lord Byron…|Brought a bear|He walked it on a chain.
+In 1969, Salvador Dalí was seen in Paris…|Walking an anteater|There's a photograph to prove it.
+In 1936, Dalí nearly suffocated in London while…|Giving a lecture in a diving suit|He wanted to plunge into the unconscious.
+In 1955, Dalí turned up to a lecture in Paris in a Rolls-Royce…|Full of cauliflowers|There were said to be about 500 kilos.
+According to his secretary, Beethoven started the day by…|Counting out 60 coffee beans|He wanted exactly that many per cup.
+Alfred Hitchcock said that what scared him most was…|Eggs|He claimed never to have tasted one.
+The pathologist who did Einstein's autopsy is known for…|Keeping his brain|He stored it in jars for years.
+The astronomer Tycho Brahe's pet elk died, so the story goes, by…|Falling downstairs drunk on beer|It happened at a dinner in a castle.
+The astronomer Tycho Brahe wore a metal nose because…|He'd lost his own in a duel|The argument may have started over mathematics.
+The naturalist William Buckland wanted to go down in history for…|Eating every kind of animal|He is also said to have eaten the heart of a French king.
+According to tradition, followers of Pythagoras were forbidden to…|Eat beans|Some say he died rather than step on a field of them.
+According to legend, the Greek playwright Aeschylus died when…|A tortoise fell on his head|An eagle supposedly mistook it for a rock.
+According to legend, the philosopher Chrysippus died laughing at…|A donkey eating figs|He asked for it to be given wine to wash them down.
+The Galileo Museum in Florence is known for displaying…|One of Galileo's fingers|It was cut off almost a hundred years after he died.
+As a young man, Pope Francis earned a living as…|A nightclub bouncer|He said so himself.
+When the US parcel post started in 1913, some families used it to…|Mail their children|Mail carriers they knew took them, until it was banned.
+In 1849, Henry Brown escaped slavery by…|Mailing himself in a box|The journey to Philadelphia took about 27 hours.
+The con man Victor Lustig is famous for having…|Sold the Eiffel Tower for scrap|He tried it twice.
+In 2011 and 2012, thieves in Quebec became famous for stealing…|About 3,000 tonnes of maple syrup|It came from the strategic reserve.
+In 1919, a wave killed 21 people in Boston. It was a wave of…|Molasses|A giant tank had burst.
+In 1814, eight people died in London because of…|A beer flood|A vat had burst at a brewery.
+Centralia, Pennsylvania, is almost a ghost town because…|It has been burning underneath for decades|A coal mine caught fire in 1962.
+During Nyepi, Bali's new year, everyone…|Has to stay at home in silence|Even the airport closes.
+During the Colacho festival in Castrillo de Murcia, Spain, men dressed as devils…|Jump over babies|It's said to protect them.
+On 3 September 1967, at five in the morning, every driver in Sweden…|Changed sides of the road|They switched to driving on the right.
+In 1922, New York saw days of riots because some men…|Wore straw hats after the summer|Gangs of youths snatched them off their heads.
+In Switzerland, by law, you can't…|Keep just one guinea pig|They're social animals and need company.
+In Turin, a local rule requires people to…|Walk their dog three times a day|Those who don't may be fined.
+In 1992, Singapore banned…|Selling chewing gum|Therapeutic kinds are allowed today.
+Traditional houses in Bhutan are famous because their walls are painted with…|Penises|They ward off evil spirits.
+Mozambique's flag is known because it shows…|An AK-47 rifle|It's next to a hoe and a book.
+On the island of Yap, in Micronesia, they used as money…|Giant stone discs|They changed owner without being moved.
+In 2009, Zimbabwe's central bank became famous for…|Printing a hundred-trillion note|Inflation was out of control.
+Laszlo Hanyecz went down in history in 2010 for…|Paying 10,000 bitcoins for two pizzas|It's celebrated every 22 May.
+In 2008, the mayor of a Turkish city said he would sue some film producers because…|His city is called Batman|There's a province with the same name.
+In 2021, the residents of an Austrian village celebrated that…|It was no longer called Fucking|Tourists kept stealing the signs. It's now Fugging.
+In 2016, an online vote made a British research ship famous because the winning name was…|Boaty McBoatface|In the end it went to a small submarine.
+The best-known monument in Enterprise, Alabama, is dedicated to…|A plague of beetles|They had to change crops, and got rich.
+In Novosibirsk, Russia, there's a statue of a mouse…|Knitting a strand of DNA|It's a tribute to laboratory mice.
+The University of Queensland is famous because since 1927…|It has been waiting for pitch to drip from a funnel|One drop falls roughly every decade.
+In 1965, the astronaut John Young got into trouble for…|Smuggling a sandwich into space|The crumbs could have damaged the spacecraft.
+The Apollo astronauts left on the Moon about 96 bags of…|Poo and other waste|Some scientists would like to get them back.
+In 1979, an Australian council fined NASA for…|Littering|It was debris from the Skylab station. 400 dollars.
+According to scientists, on Neptune it probably…|Rains diamonds|It has been simulated in the lab.
+The exoplanet HD 189733 b is famous because it probably…|Rains glass sideways|The wind there blows at thousands of kilometres per hour.
+Astronomers discovered that the centre of the galaxy contains a substance that…|Gives raspberries their flavour|It's ethyl formate, which also smells of rum.
+Astronauts say that after a spacewalk their suit smells of…|Seared meat and metal|They also compare it to welding.
+In 1971, the astronaut Alan Shepard took advantage of being on the Moon to…|Play golf|He had hidden the club head in a sock.
+Scientists in California made X-rays with some office supplies by…|Unrolling sticky tape|It has to be done in a vacuum chamber.
+Sumatra's giant flower is famous for…|Smelling of rotting corpses|It attracts the insects that pollinate it.
+Some figs don't ripen unless, inside them…|A wasp dies|The fig digests it with enzymes.
+The Sardinian cheese casu marzu is famous because…|It's eaten with live maggots|They can jump about fifteen centimetres.
+One of the world's most expensive coffees, kopi luwak, is made from beans…|Pooed out by a civet|It's typical of Indonesia.
+Hákarl, a traditional Icelandic dish, is prepared by…|Letting a shark rot|It smells of ammonia.
+In Japan, many families celebrate Christmas Eve by…|Eating KFC chicken|It comes from a 1970s advertising campaign.
+The treadmill was invented, in English prisons, to…|Punish prisoners|Some spent six hours or more a day on it.
+In 1898, Bayer started selling as a cough medicine…|Heroin|It was their brand name.
+In the 1930s, the French brand Tho-Radia sold beauty creams containing…|Radium|They promised glowing skin.
+William Morrison, an American dentist, helped to invent…|The candyfloss machine|It was presented in 1904.
+Fredric Baur, who designed the Pringles can, asked to…|Be buried in a Pringles can|Part of his ashes were put in one.
+Ed Headrick, father of the modern frisbee, asked for his ashes to…|Be made into frisbees|His family did as he wished.
+In 2023, an Australian company presented in a museum…|A mammoth meatball|Nobody dared to taste it.
+In 2024, someone paid 6.2 million dollars for…|A banana taped to a wall|And then he ate it.
+In 1961, the artist Piero Manzoni became famous for selling…|Tins of his own poo|There were 90, priced as if they were gold.
+In 1961, for 47 days, MoMA had a Matisse…|Hanging upside down|It was a visitor who noticed.
+In 1964, the painter Pierre Brassau was praised by Swedish critics until it turned out that…|He was a chimpanzee|It was a journalist's prank.
+The church in Halberstadt, Germany, is famous for…|Holding a concert that lasts 639 years|It's a piece by John Cage and it began in 2001.
+The poet Gérard de Nerval was known in Paris for…|Walking a lobster on a ribbon|He said it didn't bark and knew the secrets of the sea.
+In 1386, in Falaise, France, they tried and hanged…|A pig dressed as a person|It was accused of killing someone.
+According to legend, the fishermen of Hartlepool, England, hanged a monkey because…|They thought it was a French spy|It was during the Napoleonic Wars.
+In 2002, the people of Hartlepool elected as their mayor…|The football club's mascot|He dressed as a monkey and promised bananas.
+In 1959, in the São Paulo elections, around 100,000 voters chose…|A rhinoceros|She was a zoo animal called Cacareco.
+In 1967, in Picoazá, Ecuador, the election was “won” by…|A brand of foot powder|The advert told people to vote for Pulvapies.
+The Japanese soldier Hiroo Onoda spent almost thirty years in the jungle because…|He didn't believe the war was over|He surrendered in 1974, when his old commander came for him.
+Since 2017, the Whanganui River in New Zealand has had…|The same rights as a person|The Maori had long demanded it.
+For decades, Canada and Denmark fought over Hans Island by…|Leaving bottles of spirits there|They split it between them in 2022.
+In the village of Baarle, between Belgium and the Netherlands, there are houses…|Split in two by the border|The front door decides the country.
+At San Francisco airport, LiLou is famous for…|Being a pig that calms passengers down|She has painted nails.
+People with Cotard's syndrome…|Believe they are dead|Some of them stop eating.
+People with foreign accent syndrome…|Speak as if they came from another country|It usually happens after a brain injury.
+When they step into the sun, between 18 and 35% of people…|Sneeze|It's hereditary and is called the photic reflex.
+When they are in space, astronauts…|Grow a few centimetres|They shrink back when they return.
+Robert Chesebrough, inventor of Vaseline, claimed that every day he…|Ate a spoonful of it|He lived to be 96.
+Bubble wrap was invented in 1957 to…|Cover walls as wallpaper|Nobody wanted it.
+Play-Doh was created to…|Clean wallpaper|It removed soot from the walls.
+Viagra was discovered when scientists were trying to…|Treat angina|The story goes that volunteers didn't want to return the pills.
+The first item sold on the site that would become eBay was…|A broken laser pointer|The buyer collected them.
+When they sleep, many sea otters…|Hold hands|That way the current doesn't carry them off.
+Koalas could confuse the police because…|Their fingerprints look like ours|They're hard to tell apart even under a microscope.
+To get through the winter, the Alaskan wood frog…|Freezes solid|Its heart stops and starts beating again in spring.
+In 1947, a computer at Harvard broke down because…|There was a moth inside it|They taped it into the logbook: “first bug”.
+The world's first webcam, in Cambridge, was set up to…|Check if there was any coffee left|It saved people a wasted trip.
+Harald Blåtand, who gave Bluetooth its name, was…|A Viking king with a dark tooth|The logo is his initials in runes.
+Before making sports cars, Ferruccio Lamborghini spent his time…|Making tractors|It's said that Ferrari scorned his advice.
+When it started out in 1938, Samsung's business was…|Selling dried fish and noodles|It also sold vegetables.
+Before cars, the Peugeot family was known for…|Making coffee grinders|They made pepper mills too.
+In 1952, Israel asked Albert Einstein to…|Become its president|He turned it down.
+In 1932, the Australian army went out with machine guns to fight…|Emus|And the emus won.
+Wojtek, a corporal in the Polish army in the Second World War, was…|A bear|He drank beer and carried ammunition.
+Barcelona football fans are called “culers” because…|Their bums could be seen from the street|They sat on top of the wall of the old ground.
+The laundries of ancient Rome were known for washing clothes with…|Urine|It was collected in pots on the street.
+The war between the United Kingdom and Zanzibar, in 1896, is famous because…|It lasted less than an hour|It's considered the shortest in history.
+Around 1834, the American doctor John Cook Bennett recommended ketchup as…|Medicine|It was even sold as pills.
+Until 1948, the Olympic Games also gave medals for…|Painting pictures and writing poems|They had done so since 1912.
+In summer, the Eiffel Tower…|Grows about 15 centimetres|Iron expands.
+Butterflies find out if a plant is any good by…|Tasting it with their feet|They have taste receptors there.
+Catalonia's Christmas log, once it has nothing left to give, traditionally…|Poos out a herring|Or some garlic or a lump of coal, depending on the family.
+Alejandro Finisterre, credited with inventing Spanish table football, said he came up with it for…|Wounded children who couldn't play football|They were in a hospital during the Civil War.
+The first basketball players, in 1891, had a problem…|They had to climb up to get the ball|The baskets had a bottom: they were for peaches.
+When scientists followed an ant colony closely, they saw that almost half the ants…|Did nothing at all|It was a University of Arizona study.
+On the island of Tanna, in Vanuatu, a tribe was famous for worshipping…|Prince Philip of England|They saw him as a spirit from the mountain.
+On the Japanese island of Tashirojima there are…|Far more cats than people|There's a shrine dedicated to cats.
+Tourists go to the Japanese island of Okunoshima to…|Get chased by rabbits|Poison gas used to be made there.
+The macaques of Jigokudani, Japan, are famous for…|Bathing in hot springs|They started doing it in the 1960s.
+The macaques of the Japanese island of Koshima are famous for…|Washing their sweet potatoes in the sea|A young female, Imo, started it.
+The macaques at Uluwatu Temple, in Bali, are famous for…|Stealing and demanding a ransom|They give things back in exchange for food.
+The macaques of Lopburi, Thailand, are known because every year…|A banquet is held for them|There are tonnes of fruit and vegetables.
+The dolphins of Shark Bay, Australia, are famous for…|Putting sponges on their snouts|They protect them while they search the sea floor for food.
+The dolphins of Laguna, Brazil, are famous for…|Fishing as a team with people|They signal to fishermen when to cast the net.
+The orcas of the Strait of Gibraltar have become famous for…|Breaking the rudders of sailing boats|It started in 2020.
+In 1987, some orcas in the Pacific set a trend for…|Wearing a dead salmon on their head|The fad lasted a few weeks.
+The crows of New Caledonia are famous for…|Making their own hooks|They make them from twigs to pull out grubs.
+Some birds of prey in northern Australia are known for…|Spreading wildfires|They carry burning sticks to flush out prey.
+Male satin bowerbirds are famous for…|Decorating with blue objects|They use bottle tops, feathers and straws.
+Australia's lyrebird is famous for imitating…|Chainsaws and cameras|It also imitates dozens of birds.
+Sydney's cockatoos have learned to…|Open wheelie bins|And the locals can't find a way to stop them.
+The octopuses at the University of Otago, New Zealand, became famous for…|Turning off lights with jets of water|They caused short circuits.
+Inky the octopus became famous in 2016 when…|He escaped from the aquarium down a drain|It was in Napier, New Zealand, and he reached the sea.
+Paul the octopus, from a German aquarium, became famous in 2010 for…|Predicting World Cup results|He got all eight matches he was asked about right.
+Bobbie the dog, from Oregon, became famous in 1924 for…|Walking over 4,000 kilometres home|It took him about six months.
+Hachiko, a dog from Tokyo, is famous because…|He waited almost ten years for his dead owner|He went to Shibuya station every day.
+Clever Hans the horse became famous in Berlin for…|Doing sums with his hoof|He was really reading the questioner's gestures.
+Jack the baboon became famous in South Africa in the 19th century for…|Working on the railway|He changed the signals and was partly paid in beer.
+Koko the gorilla became famous for learning signs and for…|Having a pet kitten|She named it All Ball.
+Santino, a chimpanzee at a Swedish zoo, became famous for…|Saving up stones to throw at visitors|He got them ready before opening time.
+Hanno the elephant was famous in Rome around 1514 for…|Being the Pope's pet|He was a gift from the King of Portugal to Leo X.
+Zarafa the giraffe caused a sensation in France in 1827 by…|Walking from Marseille to Paris|She was a gift from the viceroy of Egypt.
+Félicette, a cat from Paris, made history in 1963 by…|Travelling to space|She is the only cat to have been there.
+Oscar the cat, from a Rhode Island nursing home, became famous for…|Knowing who was about to die|He would fall asleep beside them.
+Larry the cat, in London, has an official post as…|The Prime Minister's mouse catcher|He has lived at 10 Downing Street since 2011.
+A Texas lawyer became famous in 2021 because, at a video call hearing…|He looked like a cat|He couldn't turn off the filter: “I'm not a cat.”
+Timothy Dexter, an 18th-century American merchant, became famous for…|Faking his death to see who cried|He got angry with his wife for not crying enough.
+Emperor Norton is remembered in San Francisco because in 1859…|He declared himself Emperor of the United States|Some local businesses accepted his banknotes.
+Gregor MacGregor, a Scottish adventurer, got rich in the 19th century by…|Selling land in a made-up country|The country was called Poyais.
+Tarrare, an 18th-century Frenchman, was famous for…|Eating absolutely everything|The army used him to swallow messages.
+The Frenchman Michel Lotito is famous for having eaten…|A light aircraft|It took him about two years. He was called Monsieur Mangetout.
+Joseph Pujol, star of the Moulin Rouge, filled the theatre by…|Farting|His stage name was Le Pétomane.
+King Adolf Frederick of Sweden died in 1771, so the story goes, because…|He ate fourteen desserts|They were buns called semla.
+The violinist Joshua Bell did an experiment in the Washington metro: he played a Stradivarius and…|Hardly anyone stopped|He collected about 32 dollars.
+In 1956 and 1958, Thomas Fitzpatrick, from New York, became famous for…|Landing a plane outside a bar|He'd been drinking, and it was a bet.
+Larry Walters became famous in Los Angeles in 1982 for…|Flying in a chair with balloons|He reached about 4,500 metres.
+In 1957, the BBC made many viewers believe that in Switzerland…|Spaghetti grew on trees|It was an April Fools' joke.
+The French novel La Disparition, by Georges Perec, is famous because…|It doesn't contain a single letter E|It's about 300 pages long.`};
+for(const k in Q)Q[k]=Q[k].split("\n").map(l=>l.split("|"));
+const W={"ca": {"title": "Nit de fanals", "teams": ["Vermells", "Blaus"], "chips": "fitxes", "chip": "fitxa", "r1": "Dos equips, un mòbil i 10 fitxes cadascun. Un equip rep una frase començada amb el final de veritat, que sembla mentida, i s’inventa dos finals més. El mòbil els barreja i l’altre equip aposta quin és el bo.", "r2": "Si l’encerten, prenen les fitxes apostades a l’altre equip. Si cauen a la trampa, les perden. Guanya qui es queda totes les fitxes.", "start": "Comença", "pass_": "Mòbil per als {a}", "look": "Els {b} no miren: ara surt una dada increïble i us toca inventar-ne dues més.", "see": "Veure la frase", "read": "Només per als {a}. Aquest és el final de veritat. Inventeu-ne dos més que també puguin colar.", "true": "Certa", "l1": "Primera mentida", "l2": "Segona mentida", "hide": "Barrejar i passar als {b}", "swap": "Ja la sabíem, una altra", "less": "Una fitxa menys", "more": "Una fitxa més", "choose": "Trieu una resposta", "bet": "Apostar per la {x}", "all": "Apostar-ho tot", "hit": "Els {b} l’encerten!", "miss": "Els {a} us l’han colada!", "tookA": "Prenen {n} als {a}.", "tookB": "Prenen {n} als {b}.", "mine": "Aposta", "next": "Ronda següent", "who": "Veure qui guanya", "win": "Guanyen els {a}", "lost": "Els {b} s’han quedat sense fitxes.", "again": "Revenja", "reset": "Començar de zero", "sure": "Torna-ho a prémer per esborrar la partida", "wait": "Traduint les respostes…", "fail": "No s’han pogut traduir les mentides. Les tres respostes surten en l’idioma original.", "mt": "Les mentides, si canvieu d’idioma, les tradueix MyMemory per internet.", "write": "Escriviu en català, o canvieu la bandera."}, "es": {"title": "Noche de faroles", "teams": ["Rojos", "Azules"], "chips": "fichas", "chip": "ficha", "r1": "Dos equipos, un móvil y 10 fichas cada uno. Un equipo recibe una frase empezada con su final de verdad, que parece mentira, y se inventa dos finales más. El móvil los mezcla y el otro equipo apuesta cuál es el bueno.", "r2": "Si aciertan, se llevan las fichas apostadas del otro equipo. Si caen en la trampa, las pierden. Gana quien se quede con todas las fichas.", "start": "Empezar", "pass_": "Móvil para los {a}", "look": "Los {b} no miran: ahora sale un dato increíble y os toca inventar dos más.", "see": "Ver la frase", "read": "Solo para los {a}. Este es el final de verdad. Inventad dos más que también puedan colar.", "true": "Cierta", "l1": "Primera mentira", "l2": "Segunda mentira", "hide": "Mezclar y pasar a los {b}", "swap": "Ya la conocíamos, otra", "less": "Una ficha menos", "more": "Una ficha más", "choose": "Elegid una respuesta", "bet": "Apostar por la {x}", "all": "Apostarlo todo", "hit": "¡Los {b} aciertan!", "miss": "¡Los {a} os la han colado!", "tookA": "Se llevan {n} de los {a}.", "tookB": "Se llevan {n} de los {b}.", "mine": "Apuesta", "next": "Siguiente ronda", "who": "Ver quién gana", "win": "Ganan los {a}", "lost": "Los {b} se han quedado sin fichas.", "again": "Revancha", "reset": "Empezar de cero", "sure": "Pulsa otra vez para borrar la partida", "wait": "Traduciendo las respuestas…", "fail": "No se han podido traducir las mentiras. Las tres respuestas salen en el idioma original.", "mt": "Si cambiáis de idioma, las mentiras las traduce MyMemory por internet.", "write": "Escribid en castellano, o cambiad la bandera."}, "en": {"title": "Bluff night", "teams": ["Reds", "Blues"], "chips": "chips", "chip": "chip", "r1": "Two teams, one phone and 10 chips each. One team gets the start of a sentence with its true ending, which sounds made up, and invents two more endings. The phone shuffles them and the other team bets on the real one.", "r2": "If they’re right, they take the chips they bet from the other team. If they fall for a lie, they lose them. The team that ends up with all the chips wins.", "start": "Start", "pass_": "Phone to the {a}", "look": "{b}, look away: an unbelievable fact is coming up and the {a} must invent two more.", "see": "See the sentence", "read": "For the {a} only. This is the true ending. Make up two more that could pass for real.", "true": "True", "l1": "First lie", "l2": "Second lie", "hide": "Shuffle and pass to the {b}", "swap": "We knew that one, give us another", "less": "One chip fewer", "more": "One chip more", "choose": "Pick an answer", "bet": "Bet on {x}", "all": "Bet everything", "hit": "The {b} got it right!", "miss": "The {a} fooled you!", "tookA": "They take {n} from the {a}.", "tookB": "They take {n} from the {b}.", "mine": "Bet", "next": "Next round", "who": "See who wins", "win": "The {a} win", "lost": "The {b} have run out of chips.", "again": "Rematch", "reset": "Start over", "sure": "Tap again to erase this game", "wait": "Translating the answers…", "fail": "The lies couldn’t be translated. All three answers are shown in the original language.", "mt": "If you switch language, MyMemory translates the lies online.", "write": "Write in English, or switch the flag."}};
 const LAMP=`<svg viewBox="0 0 200 250" aria-hidden="true"><circle cx="100" cy="125" r="98" fill="#ffd23f" opacity=".22"/><circle cx="100" cy="125" r="72" fill="#ffd23f" opacity=".3"/><path d="M100 8v26" stroke="#20131a" stroke-width="8" stroke-linecap="round"/><path d="M52 74 82 34h36l30 40z" fill="#20131a"/><path d="M56 78h88l-14 118H70z" fill="#ffe99a"/><path d="M100 78h44l-14 118h-30z" fill="#ffd23f"/><path d="M100 176c-22 0-28-18-20-34 5-10 14-16 16-34 16 10 32 32 28 48-3 12-10 20-24 20z" fill="#f2672a"/><path d="M100 176c-10 0-13-9-9-17 3-6 7-9 8-17 8 6 14 16 12 23-1 7-5 11-11 11z" fill="#fff3c4"/><path d="M56 78 70 196M144 78l-14 118" stroke="#20131a" stroke-width="7"/><path d="M58 194h84l8 22H50z" fill="#20131a"/></svg>`;
-let seen=[];try{seen=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
-if(!Array.isArray(seen))seen=[];
-let S;
-const fresh=()=>({f:[10,10],t:0,step:'home',q:null,o:[0,1,2],pick:null,bet:1,fake:['','']});
+const FLAG={ca:'<path fill="#fcdd09" d="M0 0h36v24H0z"/><path stroke="#da121a" stroke-width="2.67" d="M0 4h36M0 9.33h36M0 14.67h36M0 20h36"/>',es:'<path fill="#c60b1e" d="M0 0h36v24H0z"/><path fill="#ffc400" d="M0 6h36v12H0z"/>',en:'<path fill="#012169" d="M0 0h36v24H0z"/><path stroke="#fff" stroke-width="5" d="m0 0 36 24M36 0 0 24"/><path stroke="#c8102e" stroke-width="2" d="m0 0 36 24M36 0 0 24"/><path stroke="#fff" stroke-width="8" d="M18 0v24M0 12h36"/><path stroke="#c8102e" stroke-width="5" d="M18 0v24M0 12h36"/>'};
+const NAME={ca:'Català',es:'Castellano',en:'English'},L='ABC',KEY='fanals3-vistes',SAVE='fanals4-partida',$=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let seen=get(KEY,[]);if(!Array.isArray(seen))seen=[];
+let lang=get('fanals-idioma','ca');if(!W[lang])lang='ca';
+let S,arm=0;
+const fresh=()=>({f:[10,10],t:0,step:'home',q:0,o:[0,1,2],pick:null,bet:1,fake:['',''],from:lang,tr:{}});
+const save=()=>put(SAVE,S);
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const tidy=s=>{s=s.trim().replace(/\s+/g,' ').replace(/([^.])\.+$/,'$1');return s.charAt(0).toUpperCase()+s.slice(1)};
+const diff=a=>{a=a.map(s=>tidy(s).toLowerCase());return a.every(Boolean)&&new Set(a).size===3};
+const ready=()=>diff([Q[lang][S.q][1],...S.fake]);
+const w=(k,x={})=>{const T=W[lang].teams;return W[lang][k].replace(/\{(\w)\}/g,(_,c)=>({a:T[S.t],b:T[1-S.t],...x})[c])};
+// Si falla la traducció, les tres respostes surten en l'idioma original perquè la certa no canti
+const view=()=>lang===S.from||S.tr[lang]===0?S.from:lang;
+const opt=k=>{const v=view();return esc(k?(v===S.from?S.fake:S.tr[v])[k-1]:Q[v][S.q][1])};
+const pending=()=>view()!==S.from&&!S.tr[lang];
+async function translate(){
+ const g=S,q=S.q,to=lang,from=S.from,fake=S.fake;let r=0;
+ try{
+  r=await Promise.all(fake.map(async s=>{
+   const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+   try{const j=await(await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(s)}&langpair=${from}%7C${to}`,{signal:c.signal})).json();
+    if(+j.responseStatus!==200||j.quotaFinished||!j.responseData.translatedText||/^mymemory warning/i.test(j.responseData.translatedText))throw 0;
+    const e=document.createElement('textarea');e.innerHTML=j.responseData.translatedText;return tidy(e.value)}finally{clearTimeout(t)}}));
+  if(!diff([Q[to][q][1],...r]))r=0;
+ }catch{r=0}
+ if(S!==g||S.q!==q||S.fake!==fake)return;
+ S.tr[to]=r;save();if(lang===to&&(S.step==='bet'||S.step==='end'))render();
+}
+let busy='';
+function need(){const k=S.q+lang;if((S.step==='bet'||S.step==='end')&&pending()&&busy!==k){busy=k;translate().finally(()=>{busy=''})}}
 function draw(){
- let left=Q.map((_,i)=>i).filter(i=>!seen.includes(i));
- if(!left.length){seen=[];left=Q.map((_,i)=>i)}
+ let left=Q.ca.map((_,i)=>i).filter(i=>!seen.includes(i));
+ if(!left.length){seen=[];left=Q.ca.map((_,i)=>i)}
  S.q=left[Math.random()*left.length|0];
  S.o=[0,1,2];for(let i=2;i;i--){const j=Math.random()*(i+1)|0;[S.o[i],S.o[j]]=[S.o[j],S.o[i]]}
- seen.push(S.q);try{localStorage.setItem(KEY,JSON.stringify(seen))}catch{}
-  S.fake=['',''];S.pick=null;S.bet=Math.min(3,S.f[1-S.t]);
+ seen.push(S.q);put(KEY,seen);
+ S.fake=['',''];S.tr={};S.pick=null;S.bet=Math.min(3,S.f[1-S.t]);
 }
-const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
-const tidy=s=>{s=s.trim().replace(/\s+/g,' ').replace(/\.+$/,'');return s.charAt(0).toUpperCase()+s.slice(1)};
-const ready=()=>{const a=[Q[S.q][1],...S.fake].map(s=>tidy(s).toLowerCase());return a.every(Boolean)&&new Set(a).size===3};
-const opt=k=>esc(k?S.fake[k-1]:Q[S.q][1]);
 const go=s=>{S.step=s;render();scrollTo(0,0)};
 const acts={
- start(){S=fresh();S.t=Math.random()*2|0;S.step='pass';render()},
+ start(){S=fresh();S.t=Math.random()*2|0;go('pass')},
  see(){draw();go('read')},
  swap(){draw();render()},
- hide(){if(!ready())return;S.fake=S.fake.map(tidy);go('bet')},
+ hide(){if(!ready())return;S.fake=S.fake.map(tidy);S.from=lang;S.tr={};go('bet')},
  less(){S.bet=Math.max(1,S.bet-1);render()},
  more(){S.bet=Math.min(S.f[1-S.t],S.bet+1);render()},
  all(){S.bet=S.f[1-S.t];render()},
- lock(){const r=1-S.t;const w=S.o[S.pick]===0?r:S.t;S.bet=Math.min(S.bet,S.f[1-w]);S.f[w]+=S.bet;S.f[1-w]-=S.bet;go('end')},
+ lock(){if(S.pick===null)return;const r=1-S.t,g=S.o[S.pick]===0?r:S.t;S.bet=Math.min(S.bet,S.f[1-g]);S.f[g]+=S.bet;S.f[1-g]-=S.bet;go('end')},
  next(){if(!S.f[0]||!S.f[1]){S.t=S.f[0]?0:1;return go('win')}S.t=1-S.t;go('pass')}
 };
-const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{}};
 function render(){
  save();
- const me=T[S.t],riv=T[1-S.t],q=Q[S.q],who=S.step==='bet'?1-S.t:S.t;
- document.body.className='t'+(S.step==='home'?0:who);
- $('score').hidden=S.step==='home';$('score').style.display=S.step==='home'?'none':'';
- $('reset').style.display=S.step==='home'?'none':'';
- $('score').innerHTML=T.map((n,i)=>`<div class="${i===who?'on':''}">${n}<span class="n" aria-label="${S.f[i]} fitxes">${S.f[i]}</span></div>`).join('');
+ const T=W[lang].teams,who=S.step==='bet'?1-S.t:S.t,home=S.step==='home',v=S.step==='bet'||S.step==='end'?view():lang,q=Q[v][S.q],wait=pending();
+ document.documentElement.lang=lang;document.title=w('title');
+ document.body.className='t'+(home?0:who);
+ $('langs').innerHTML=Object.keys(FLAG).map(k=>`<button data-l="${k}" aria-label="${NAME[k]}" aria-pressed="${k===lang}"><svg viewBox="0 0 36 24" aria-hidden="true">${FLAG[k]}</svg></button>`).join('');
+ $('score').style.display=$('reset').style.display=home?'none':'';
+ clearTimeout(arm);arm=0;$('reset').textContent=w('reset');
+ $('score').innerHTML=T.map((n,i)=>`<div class="${i===who?'on':''}">${n}<span class="n" aria-label="${S.f[i]} ${w('chips')}">${S.f[i]}</span></div>`).join('');
  const b=(a,t,x='')=>`<button data-a="${a}" ${x}>${t}</button>`;
+ const note=S.step==='bet'||S.step==='end'?(wait?`<p class="note" role="status">${w('wait')}</p>`:S.tr[lang]===0&&lang!==S.from?`<p class="note" role="status">${w('fail')}</p>`:''):'';
  $('view').innerHTML={
- home:()=>`${LAMP}<h1>Nit de fanals</h1><p>Dos equips, un mòbil i 10 fitxes cadascun. Un equip rep una frase començada amb el final de veritat, que sembla mentida, i s’inventa dos finals més. El mòbil les barreja i l’altre equip aposta quina és la bona.</p><p>Si l’encerten, prenen les fitxes apostades a l’altre equip. Si cauen a la trampa, les perden. Guanya qui es queda totes les fitxes.</p>${b('start','Comença')}`,
- pass:()=>`${LAMP}<h1>Mòbil per als ${me}</h1><p>Els ${riv} no miren: ara surt una dada increïble i us toca inventar-ne dues més.</p>${b('see','Veure la frase')}`,
- read:()=>`<p>Només per als ${me}. Aquest és el final de veritat. Inventeu-ne dos més que també puguin colar.</p><div class="card"><h2>${q[0]}</h2><div class="a ok">${q[1]}<small>Certa</small></div>${[0,1].map(i=>`<label for="f${i}">${i?'Segona mentida':'Primera mentida'}<input id="f${i}" data-f="${i}" maxlength="80" autocomplete="off" enterkeyhint="${i?'done':'next'}" value="${esc(S.fake[i])}"></label>`).join('')}</div>${b('hide','Barrejar i passar als '+riv,ready()?'':'disabled')}${b('swap','Ja la sabíem, una altra','class="plain"')}`,
- bet:()=>`<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<button class="a ${S.pick===i?'sel':''}" data-p="${i}" aria-pressed="${S.pick===i}"><b>${L[i]}</b>${opt(k)}</button>`).join('')}</div><div class="bet">${b('less','−','aria-label="Una fitxa menys"')}<div><span class="n">${S.bet}</span> ${S.bet===1?'fitxa':'fitxes'}</div>${b('more','+','aria-label="Una fitxa més"')}</div>${b('lock',S.pick===null?'Trieu una resposta':'Apostar per la '+L[S.pick],S.pick===null?'disabled':'')}${b('all','Apostar-ho tot','class="plain"')}`,
- end:()=>{const ok=S.o[S.pick]===0;return `<h1>${ok?`Els ${riv} l'encerten!`:`Els ${me} us l'han colada!`}</h1><p>${ok?`Prenen ${S.bet} als ${me}.`:`Prenen ${S.bet} als ${riv}.`}</p><div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${k?(S.pick===i?'bad':''):'ok'}"><b>${L[i]}</b>${opt(k)}${k?(S.pick===i?'<small>Aposta</small>':''):'<small>Certa</small>'}</div>`).join('')}<p>${q[2]}</p></div>${b('next',S.f[0]&&S.f[1]?'Ronda següent':'Veure qui guanya')}`},
- win:()=>`${LAMP}<h1>Guanyen els ${me}</h1><p>Els ${riv} s'han quedat sense fitxes.</p>${b('start','Revenja')}`
+ home:()=>`${LAMP}<h1>${w('title')}</h1><p>${w('r1')}</p><p>${w('r2')}</p>${b('start',w('start'))}<p class="note">${w('mt')}</p>`,
+ pass:()=>`${LAMP}<h1>${w('pass_')}</h1><p>${w('look')}</p>${b('see',w('see'))}`,
+ read:()=>`<p>${w('read')} ${w('write')}</p><div class="card"><h2>${Q[lang][S.q][0]}</h2><div class="a ok">${Q[lang][S.q][1]}<small>${w('true')}</small></div>${[0,1].map(i=>`<label for="f${i}">${w(i?'l2':'l1')}<input id="f${i}" data-f="${i}" maxlength="80" autocomplete="off" enterkeyhint="${i?'done':'next'}" value="${esc(S.fake[i])}"></label>`).join('')}</div>${b('hide',w('hide'),ready()?'':'disabled')}${b('swap',w('swap'),'class="plain"')}`,
+ bet:()=>`${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<button class="a ${S.pick===i?'sel':''}" data-p="${i}" aria-pressed="${S.pick===i}" ${wait?'disabled':''}><b>${L[i]}</b>${wait?'…':opt(k)}</button>`).join('')}</div><div class="bet">${b('less','−',`aria-label="${w('less')}"`)}<div><span class="n">${S.bet}</span> ${w(S.bet===1?'chip':'chips')}</div>${b('more','+',`aria-label="${w('more')}"`)}</div>${b('lock',S.pick===null?w('choose'):w('bet',{x:L[S.pick]}),S.pick===null||wait?'disabled':'')}${b('all',w('all'),'class="plain"')}`,
+ end:()=>{const ok=S.o[S.pick]===0;return `<h1>${w(ok?'hit':'miss')}</h1><p>${w(ok?'tookA':'tookB',{n:S.bet})}</p>${note}<div class="card"><h2>${q[0]}</h2>${S.o.map((k,i)=>`<div class="a ${k?(S.pick===i?'bad':''):'ok'}"><b>${L[i]}</b>${wait&&k?'…':opt(k)}${k?(S.pick===i?`<small>${w('mine')}</small>`:''):`<small>${w('true')}</small>`}</div>`).join('')}<p>${Q[lang][S.q][2]}</p></div>${b('next',w(S.f[0]&&S.f[1]?'next':'who'))}`},
+ win:()=>`${LAMP}<h1>${w('win')}</h1><p>${w('lost')}</p>${b('start',w('again'))}`
  }[S.step]();
+ need();
 }
+$('langs').onclick=e=>{const x=e.target.closest('button');if(!x)return;lang=x.dataset.l;put('fanals-idioma',lang);if(S.tr[lang]===0)delete S.tr[lang];render()};
 $('view').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.p){S.pick=+x.dataset.p;render()}else acts[x.dataset.a]?.()};
 $('view').oninput=e=>{const f=e.target.dataset.f;if(f===undefined)return;S.fake[f]=e.target.value;save();$('view').querySelector('[data-a=hide]').disabled=!ready()};
 $('view').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.f){e.preventDefault();e.target.dataset.f==='0'?$('f1').focus():e.target.blur()}};
-let arm=0;
-$('reset').onclick=()=>{const r=$('reset');if(arm){clearTimeout(arm);arm=0;r.textContent='Començar de zero';S=fresh();render()}else{r.textContent='Torna-ho a prémer per esborrar la partida';arm=setTimeout(()=>{arm=0;r.textContent='Començar de zero'},3000)}};
-try{S=JSON.parse(localStorage.getItem(SAVE))}catch{}
-if(!S?.f||S.step!=='home'&&S.q!==null&&!Q[S.q])S=fresh();
+$('reset').onclick=()=>{if(arm){S=fresh();render()}else{$('reset').textContent=w('sure');arm=setTimeout(()=>{arm=0;$('reset').textContent=w('reset')},3000)}};
+S=get(SAVE,null);if(!S?.f||!S.tr||!Q.ca[S.q])S=fresh();
 render();
 }</script></body></html>
